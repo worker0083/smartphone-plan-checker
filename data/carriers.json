@@ -1618,7 +1618,7 @@
           "yen": 880
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2026-11-29",
       "discounts": [
         {
           "amount": {
@@ -2706,7 +2706,7 @@
           "status": "active"
         }
       ],
-      "source_url": "https://www.docomo.ne.jp/charge/eximo/"
+      "source_url": "https://www.docomo.ne.jp/charge/"
     },
     {
       "call_options": [
@@ -2989,7 +2989,7 @@
           "starts_on": "2026-11-18"
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2026-11-29",
       "discounts": [
         {
           "amount": {
@@ -3602,7 +3602,7 @@
           "status": "active"
         }
       ],
-      "source_url": "https://www.softbank.jp/mobile/price_plan/data/merihari-unlimited-plus/"
+      "source_url": "https://www.softbank.jp/mobile/price_plan/data/"
     },
     {
       "call_options": [
