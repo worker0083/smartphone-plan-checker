@@ -282,7 +282,7 @@
       <h1>料金診断</h1>
       <p class="lead">他社からの乗り換えも、今の au・UQ mobile の見直しも。1人ずつ入れるだけで、家族割・セット割まで計算します。</p>
     </div>
-    <div class="ver"><span class="version" id="version"></span><button type="button" class="linkbtn" id="checkBtn">更新を確認</button></div>
+    <div class="ver"><span class="version" id="version"></span><a href="../plans/" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.85rem;margin-right:8px">料金プラン一覧</a><button type="button" class="linkbtn" id="checkBtn">更新を確認</button></div>
   </header>
 
   <div class="layout">
@@ -393,14 +393,14 @@
   </div>
 </main>
 
-<script src="plans.js?v=2.10.1"></script>
-<script src="data-adapter.js?v=2.10.1"></script>
+<script src="plans.js?v=2.10.2"></script>
+<script src="data-adapter.js?v=2.10.2"></script>
 <script>
 // 料金データ（data/carriers.json）を読み込んでから画面を動かす
 loadCarrierData().then(json => {
   applyCarrierData(json);
   const s = document.createElement("script");
-  s.src = "app.js?v=2.10.1";
+  s.src = "app.js?v=2.10.2";
   document.body.appendChild(s);
 }).catch(err => {
   const el = document.getElementById("loadError");

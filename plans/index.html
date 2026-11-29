@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>料金プラン一覧</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --muted: #6b7280;
+    --line: #e3e6eb; --accent: #2563eb; --accent-weak: #e8efff;
+    --good: #15803d; --good-weak: #e7f6ec; --warn: #b45309; --warn-weak: #fdf3e3;
+    --fw-bg: #fef3c7; --fw-text: #92400e; --fa-bg: #fee2e2; --fa-text: #b91c1c;
+    --ended: #8a909c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #9aa3b2;
+      --line: #2c3340; --accent: #6b9bff; --accent-weak: #1f2b45;
+      --good: #4ade80; --good-weak: #173322; --warn: #fbbf24; --warn-weak: #3a2e14;
+      --fw-bg: #3a2e14; --fw-text: #fbbf24; --fa-bg: #4a1d1d; --fa-text: #fca5a5;
+      --ended: #7d8594;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.6;
+    font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; overflow-wrap: anywhere; }
+  a { color: var(--accent); }
+  a.btnlink, button { min-height: 44px; }
+  button { font: inherit; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+  .hd { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; }
+  .titlebar { justify-content: space-between; padding: 4px 0; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  .updated { color: var(--muted); font-size: .9rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.btnlink { display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-decoration: none; font-size: .92rem; font-weight: 600; }
+  .chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: .95rem; }
+  .chip[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .seg { display: inline-flex; gap: 8px; }
+  .seg .chip { border-radius: 10px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; flex: 1 1 600px; }
+  .chips .chip { padding: 0 12px; font-size: .9rem; }
+  .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-size: .95rem; cursor: pointer; }
+  .toggle input { width: 22px; height: 22px; }
+  .label { font-size: .85rem; color: var(--muted); font-weight: 700; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 16px 60px; }
+  .notice { background: var(--warn-weak); color: var(--text); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
+  .err { background: var(--fa-bg); color: var(--fa-text); border-radius: 10px; padding: 16px; font-weight: 700; }
+  .sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+  .count { color: var(--muted); font-size: .9rem; margin-left: auto; }
+
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  .tablewrap table { min-width: 860px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { background: var(--card); font-size: .88rem; color: var(--muted); white-space: nowrap; }
+  th .sortbtn { border: 0; background: none; padding: 0 4px; margin: -10px -4px; min-height: 44px; font: inherit; font-weight: 700; color: var(--muted); }
+  th .sortbtn.on { color: var(--accent); text-decoration: underline; }
+  tr:last-child td { border-bottom: 0; }
+  tr.ended td { color: var(--ended); background: color-mix(in srgb, var(--ended) 10%, var(--card)); }
+  td.num { white-space: nowrap; }
+  .price { min-width: 230px; }
+  .small { font-size: .88rem; color: var(--muted); }
+  .endtag { display: inline-block; font-size: .85rem; font-weight: 700; color: var(--ended); border: 1px solid var(--ended); border-radius: 6px; padding: 0 7px; margin-top: 2px; }
+  .linkbtn { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0 2px; min-height: 44px; font-size: .92rem; }
+
+  .fresh { display: inline-block; font-size: .8rem; font-weight: 800; padding: 0 7px; border-radius: 6px; margin: 2px 4px 2px 0; white-space: nowrap; }
+  .fresh.warn { background: var(--fw-bg); color: var(--fw-text); }
+  .fresh.alert { background: var(--fa-bg); color: var(--fa-text); }
+  .fresh.guess { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+  .carrier { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px; scroll-margin-top: 190px; }
+  .chead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+  .chead h2 { font-size: 1.25rem; margin: 0; }
+  .kind { font-size: .85rem; font-weight: 700; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+  .box.ended { color: var(--ended); }
+  .box h4 { margin: 0 0 4px; font-size: 1rem; }
+  .box dl { margin: 0; display: grid; grid-template-columns: 5.5em 1fr; gap: 3px 8px; }
+  .box dt { color: var(--muted); font-size: .88rem; font-weight: 700; }
+  .box dd { margin: 0; }
+  .box ul { margin: 0; padding-left: 1.2em; }
+  .amount { font-weight: 700; }
+  .cond { margin: 4px 0; }
+  .rel { color: var(--muted); font-size: .9rem; margin: 2px 0; }
+  .sub td, .sub th { padding: 6px 10px; font-size: .92rem; }
+  .sub { background: var(--card); border: 1px solid var(--line); border-radius: 8px; display: block; overflow-x: auto; }
+  .sub table { min-width: 480px; }
+  .empty { color: var(--muted); padding: 24px; text-align: center; }
+
+  @media (max-width: 720px) {
+    body { font-size: 15px; }
+    .hd { position: static; display: contents; }
+    .titlebar-wrap { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+    h1 { font-size: 1.15rem; }
+    .grid { grid-template-columns: 1fr; }
+    .carrier { scroll-margin-top: 70px; padding: 14px; }
+    .box dl { grid-template-columns: 1fr; }
+    .box dt { margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="titlebar-wrap">
+    <div class="wrap">
+      <div class="row titlebar">
+        <div>
+          <h1>料金プラン一覧</h1>
+          <div class="updated" id="updated">料金データを読み込み中</div>
+        </div>
+        <div class="links">
+          <a class="btnlink" href="../">スマホ・ネット・でんき 料金診断</a>
+          <a class="btnlink" href="../au-uq/">au・UQ 料金診断</a>
+        </div>
+        <div class="seg" role="group" aria-label="表示の切り替え">
+          <button type="button" class="chip" data-view="table" aria-pressed="true">一覧表</button>
+          <button type="button" class="chip" data-view="detail" aria-pressed="false">会社ごとの詳細</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap controls">
+    <div class="chips" id="carrierChips" role="group" aria-label="会社の絞り込み"></div>
+    <label class="toggle"><input type="checkbox" id="showEnded"> 受付終了のプランも表示</label>
+  </div>
+</div>
+
+<main id="main"></main>
+
+<script>
+"use strict";
+const STORE = "plans-list-state-v1";
+let DATA = null;
+const state = { view: "table", carriers: [], showEnded: false, sort: "price" };
+
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || "null");
+  if (s && typeof s === "object") {
+    if (s.view === "table" || s.view === "detail") state.view = s.view;
+    if (Array.isArray(s.carriers)) state.carriers = s.carriers.filter(x => typeof x === "string");
+    state.showEnded = s.showEnded === true;
+    if (["price", "cap", "carrier"].includes(s.sort)) state.sort = s.sort;
+  }
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = n => Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 3 });
+const yen = n => `${num(n)}円`;
+const KIND = { mno: "大手", subbrand: "サブブランド", online: "オンライン専用", mvno: "格安SIM" };
+const COVERS = { none: "なし", "5min": "5分かけ放題", "10min": "10分かけ放題", "15min": "15分かけ放題", unlimited: "かけ放題", "60min_month": "月60分まで無料", app_unlimited: "アプリ通話無料", other: "その他" };
+const INCLUDED = { "5min": "5分かけ放題込み", "10min": "10分かけ放題込み", "15min": "15分かけ放題込み", unlimited: "かけ放題込み", app_unlimited: "アプリ通話無料" };
+
+function dateJa(s, withDay = true) {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s || "");
+  if (!m) return s || "";
+  return `${+m[1]}年${+m[2]}月` + (m[3] && withDay ? `${+m[3]}日` : "");
+}
+function freshBadge(o) {
+  if (!o || !o.checked_at) return "";
+  const days = Math.floor((Date.now() - new Date(o.checked_at + "T00:00:00+09:00").getTime()) / 86400000);
+  const st = (DATA && DATA.stale_days) || { warn: 30, alert: 60 };
+  let b = "";
+  if (days > st.alert) b += `<span class="fresh alert" title="確認日 ${esc(o.checked_at)}">要再確認（確認から${days}日）</span>`;
+  else if (days > st.warn) b += `<span class="fresh warn" title="確認日 ${esc(o.checked_at)}">確認から${days}日</span>`;
+  if (o.confidence === "estimate") b += `<span class="fresh guess" title="公式で確認できていない値を含みます">目安</span>`;
+  return b;
+}
+function link(url, label) { return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(label || "出典")}</a>` : ""; }
+
+// ── 月額の書き方 ──
+function priceText(p) {
+  const pr = p.price || {};
+  if (p.toppings && p.toppings.length) return `基本 ${yen(pr.yen || 0)}＋トッピング`;
+  if (pr.type === "flat") return yen(pr.yen);
+  if (pr.type === "tiered") return pr.tiers.map(t => t.up_to_gb == null ? `それ以上 ${yen(t.yen)}` : `〜${t.up_to_gb}GB ${yen(t.yen)}`).join("／");
+  if (pr.type === "metered") return `${yen(pr.base_yen)}（${pr.included_gb}GBまで）＋1GBごと ${yen(pr.per_gb_yen)}` + (pr.max_gb != null ? `（最大${pr.max_gb}GB）` : "");
+  return "—";
+}
+function priceKey(p) {
+  const pr = p.price || {};
+  if (pr.type === "tiered") return pr.tiers[0].yen;
+  if (pr.type === "metered") return pr.base_yen;
+  return pr.yen == null ? Infinity : pr.yen;
+}
+const capKey = p => p.data.cap_gb == null ? Infinity : p.data.cap_gb;
+const capText = p => p.data.cap_gb == null ? "無制限" : `${num(p.data.cap_gb)}GB`;
+function callIncluded(p) {
+  const c = p.calls || {};
+  if (!c.included || c.included === "none") return `なし（${c.per_30s_yen != null ? c.per_30s_yen : 22}円/30秒）`;
+  return INCLUDED[c.included] || COVERS[c.included] || c.included;
+}
+function endedText(p) { return `受付終了${p.ended_on ? "（" + dateJa(p.ended_on) + "）" : ""}`; }
+
+function allPlans() {
+  const out = [];
+  DATA.carriers.forEach((c, ci) => c.plans.forEach((p, pi) => out.push({ c, p, ci, pi })));
+  return out;
+}
+const selected = c => state.carriers.length === 0 || state.carriers.includes(c.id);
+const visiblePlan = p => state.showEnded || p.status !== "ended";
+
+// ── 一覧表 ──
+function renderTable() {
+  let rows = allPlans().filter(r => selected(r.c) && visiblePlan(r.p));
+  const by = state.sort;
+  rows.sort((a, b) => {
+    let d = 0;
+    if (by === "price") d = priceKey(a.p) - priceKey(b.p);
+    else if (by === "cap") d = capKey(a.p) === capKey(b.p) ? 0 : (capKey(b.p) > capKey(a.p) ? 1 : -1);
+    return d || a.ci - b.ci || a.pi - b.pi;
+  });
+  const sortBtn = (k, label) => `<button type="button" class="chip" data-sort="${k}" aria-pressed="${by === k}">${label}</button>`;
+  const th = (k, label) => `<th><button type="button" class="sortbtn ${by === k ? "on" : ""}" data-sort="${k}" title="この列で並べ替え">${label}${by === k ? "（並べ替え中）" : ""}</button></th>`;
+  const body = rows.map(({ c, p }) => {
+    const ended = p.status === "ended";
+    const priceCell = esc(priceText(p)) + (p.toppings && p.toppings.length ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
+    return `<tr class="${ended ? "ended" : ""}">
+      <td>${esc(c.name)}</td>
+      <td>${esc(p.name)}${ended ? `<br><span class="endtag">${esc(endedText(p))}</span>` : ""}</td>
+      <td class="num">${esc(capText(p))}</td>
+      <td class="price">${priceCell}</td>
+      <td>${esc(callIncluded(p))}</td>
+      <td class="small">${esc(p.checked_at || "")}<br>${freshBadge(p)}</td></tr>`;
+  }).join("");
+  return `
+    <p class="notice">月額は割引前の金額です。割引には条件があります（会社ごとの詳細で条件と一緒に確認できます）</p>
+    <div class="sortbar"><span class="label">並べ替え</span>
+      ${sortBtn("price", "月額の安い順")}${sortBtn("cap", "データ容量の多い順")}${sortBtn("carrier", "会社順")}
+      <span class="count">${rows.length}件</span></div>
+    ${rows.length ? `<div class="tablewrap"><table>
+      <thead><tr>${th("carrier", "会社")}<th>プラン名</th>${th("cap", "データ容量")}${th("price", "月額（割引前）")}<th>通話（込みの範囲）</th><th>確認日</th></tr></thead>
+      <tbody>${body}</tbody></table></div>` : `<div class="empty">表示できるプランがありません</div>`}`;
+}
+
+// ── 会社ごとの詳細 ──
+function amountText(d, c) {
+  const a = d.amount || {};
+  const planName = id => { const p = c.plans.find(x => x.id === id); return p ? p.name : id; };
+  const lines = arr => arr.map((r, i) => `${r.min_lines}回線${i === arr.length - 1 ? "以上" : ""} ${yen(r.yen)}`).join("・");
+  if (a.type === "fixed") return esc(`${yen(a.yen)}引き/月`);
+  if (a.type === "by_plan") return esc(Object.entries(a.table).map(([k, v]) => `${planName(k)}：${yen(v)}`).join("／"));
+  if (a.type === "by_lines") return esc(lines(a.table));
+  if (a.type === "by_plan_lines") return `<ul>${Object.entries(a.table).map(([k, v]) => `<li>${esc(planName(k))}：${esc(lines(v))}</li>`).join("")}</ul>`;
+  return "—";
+}
+function discountHtml(d, c) {
+  const nameOf = id => { const x = c.discounts.find(y => y.id === id); return x ? x.name : id; };
+  const unit = d.unit === "per_account" ? "1契約あたり" : d.unit === "per_line" ? "1回線あたり" : "";
+  const period = [];
+  if (d.duration_months) period.push(`${d.duration_months}か月間`);
+  if (d.starts_after_months) period.push(`${d.starts_after_months}か月目以降`);
+  const rel = [];
+  if (d.exclusive_group) c.discounts.filter(x => x.id !== d.id && x.exclusive_group === d.exclusive_group).forEach(x => rel.push(`「${x.name}」とはどちらか1つ`));
+  (d.not_combinable_with || []).forEach(id => rel.push(`「${nameOf(id)}」とは併用できません`));
+  (d.overrides || []).forEach(id => rel.push(`適用されるとき「${nameOf(id)}」は適用されません（こちらが優先）`));
+  return `<div class="box" data-discount="${esc(d.id)}">
+    <h4>${esc(d.name)}</h4>
+    <div class="amount">${amountText(d, c)}${unit ? `<span class="small">（${unit}）</span>` : ""}</div>
+    <div class="cond"><b>条件：</b>${esc(d.condition_text)}</div>
+    <div class="rel">期間：${period.length ? esc(period.join("・")) : "期間の指定なし"}</div>
+    ${rel.map(r => `<div class="rel">${esc(r)}</div>`).join("")}
+    <div class="small">${link(d.source_url)} ${esc(d.checked_at || "")} ${freshBadge(d)}</div></div>`;
+}
+function planHtml(c, p) {
+  const ended = p.status === "ended";
+  const dt = [];
+  dt.push(`${capText(p)}`);
+  const d = p.data;
+  const extra = [];
+  if (d.after_cap_mbps != null) extra.push(`超過後 最大${num(d.after_cap_mbps)}Mbps`);
+  if (d.tethering_cap_gb != null) extra.push(`テザリング ${num(d.tethering_cap_gb)}GBまで`);
+  if (d.rollover) extra.push("くりこしあり");
+  const opts = ((p.calls || {}).option_ids || []).map(id => (c.call_options || []).find(o => o.id === id)).filter(Boolean)
+    .map(o => `${o.name}（${yen(o.yen)}・${COVERS[o.covers] || o.covers}）`);
+  return `<div class="box ${ended ? "ended" : ""}" id="plan-${esc(c.id)}-${esc(p.id)}">
+    <h4>${esc(p.name)}</h4>
+    <div>${ended ? `<span class="endtag">${esc(endedText(p))}</span>` : `<span class="small">受付中</span>`}</div>
+    <dl>
+      <dt>月額</dt><dd>${esc(priceText(p))}<span class="small">（割引前）</span></dd>
+      <dt>データ</dt><dd>${esc(dt.join(""))}${extra.length ? `<br>${esc(extra.join("／"))}` : ""}${d.fair_use_note ? `<br><span class="small">${esc(d.fair_use_note)}</span>` : ""}</dd>
+      <dt>通話</dt><dd>${esc(callIncluded(p))}${opts.length ? `<br><span class="small">通話オプション：</span>${opts.map(esc).join("<br>")}` : ""}</dd>
+      ${(p.notes || []).length ? `<dt>メモ</dt><dd><ul>${p.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></dd>` : ""}
+      <dt>確認日</dt><dd>${esc(p.checked_at || "")} ${freshBadge(p)} ${link(p.source_url)}</dd>
+    </dl></div>`;
+}
+function toppingsHtml(c) {
+  const tp = [];
+  c.plans.filter(visiblePlan).forEach(p => (p.toppings || []).forEach(t => tp.push(t)));
+  if (!tp.length) return "";
+  const valid = t => [t.validity_days != null ? `${t.validity_days}日間` : "", t.validity_hours != null ? `${t.validity_hours}時間` : ""].filter(Boolean).join("") || "—";
+  return `<h3>トッピング</h3><div class="sub"><table><thead><tr><th>名前</th><th>料金</th><th>データ量</th><th>有効期間</th></tr></thead><tbody>
+    ${tp.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(yen(t.yen))}</td><td>${t.data_gb == null ? "使い放題" : esc(num(t.data_gb) + "GB")}</td><td>${esc(valid(t))}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+function feesHtml(c) {
+  const f = c.fees; if (!f) return "";
+  const items = [["contract_yen", "契約事務手数料（店頭）"], ["contract_online_yen", "契約事務手数料（オンライン）"], ["sim_yen", "SIM発行手数料"], ["number_migration_yen", "番号移行（MNP）手数料"], ["esim_yen", "eSIM発行手数料"]]
+    .filter(([k]) => f[k] != null).map(([k, l]) => `<dt>${l}</dt><dd>${esc(yen(f[k]))}</dd>`).join("");
+  return `<h3>初期費用</h3><div class="box"><dl>${items}
+    ${f.notes ? `<dt>メモ</dt><dd>${(Array.isArray(f.notes) ? f.notes : [f.notes]).map(esc).join("<br>")}</dd>` : ""}
+    <dt>確認日</dt><dd>${esc(f.checked_at || "")} ${freshBadge(f)} ${link(f.source_url)}</dd></dl></div>`;
+}
+function callOptionsHtml(c) {
+  const o = c.call_options || []; if (!o.length) return "";
+  return `<h3>通話オプション</h3><div class="sub"><table><thead><tr><th>名前</th><th>料金</th><th>範囲</th><th>確認日</th></tr></thead><tbody>
+    ${o.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(yen(x.yen))}</td><td>${esc(COVERS[x.covers] || x.covers)}</td><td class="small">${esc(x.checked_at || "")} ${freshBadge(x)}</td></tr>`).join("")}</tbody></table></div>`;
+}
+function renderDetail() {
+  const cs = DATA.carriers.filter(selected);
+  if (!cs.length) return `<div class="empty">表示する会社がありません</div>`;
+  return `<p class="notice">金額はすべて税込です。割引の金額は、必ず条件と一緒にご確認ください。</p>` + cs.map(c => {
+    const plans = c.plans.filter(visiblePlan);
+    return `<section class="carrier" id="carrier-${esc(c.id)}" data-carrier="${esc(c.id)}">
+      <div class="chead"><h2>${esc(c.name)}</h2><span class="kind">${esc(KIND[c.kind] || c.kind)}</span>
+        ${link(c.source_url, "公式ページ")} <span class="small">${esc(c.checked_at || "")} ${freshBadge(c)}</span></div>
+      <h3>プラン（${plans.length}件）</h3>
+      ${plans.length ? `<div class="grid">${plans.map(p => planHtml(c, p)).join("")}</div>` : `<div class="empty">受付中のプランはありません（上の「受付終了のプランも表示」で旧プランを表示できます）</div>`}
+      ${toppingsHtml(c)}
+      ${(c.discounts || []).length ? `<h3>割引（${c.discounts.length}件）</h3><div class="grid">${c.discounts.map(d => discountHtml(d, c)).join("")}</div>` : `<h3>割引</h3><div class="small">割引のデータはありません</div>`}
+      ${feesHtml(c)}
+      ${callOptionsHtml(c)}
+    </section>`;
+  }).join("");
+}
+
+// ── 全体 ──
+function renderChips() {
+  const all = state.carriers.length === 0;
+  document.getElementById("carrierChips").innerHTML =
+    `<button type="button" class="chip" data-carrier="" aria-pressed="${all}">すべて</button>` +
+    DATA.carriers.map(c => `<button type="button" class="chip" data-carrier="${esc(c.id)}" aria-pressed="${state.carriers.includes(c.id)}">${esc(c.name)}</button>`).join("");
+}
+function render() {
+  document.querySelectorAll("[data-view]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+  document.getElementById("showEnded").checked = state.showEnded;
+  if (!DATA) return;
+  renderChips();
+  document.getElementById("main").innerHTML = state.view === "table" ? renderTable() : renderDetail();
+}
+async function loadData() {
+  let lastErr;
+  for (const u of ["../data/carriers.json", "data/carriers.json"]) {
+    try {
+      const r = await fetch(`${u}?t=${Date.now()}`, { cache: "no-store" });
+      if (r.ok) return await r.json();
+      lastErr = new Error(`${u}: ${r.status}`);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.view) { state.view = t.dataset.view; save(); render(); window.scrollTo(0, 0); }
+  else if (t.dataset.sort) { state.sort = t.dataset.sort; save(); render(); }
+  else if (t.dataset.carrier !== undefined && t.closest("#carrierChips")) {
+    const id = t.dataset.carrier;
+    if (id === "") state.carriers = [];
+    else state.carriers = state.carriers.includes(id) ? state.carriers.filter(x => x !== id) : [...state.carriers, id];
+    save(); render();
+  } else if (t.dataset.goto) {
+    state.view = "detail";
+    if (state.carriers.length && !state.carriers.includes(t.dataset.goto)) state.carriers.push(t.dataset.goto);
+    save(); render();
+    const el = document.getElementById("carrier-" + t.dataset.goto);
+    if (el) el.scrollIntoView();
+  }
+});
+document.getElementById("showEnded").addEventListener("change", e => { state.showEnded = e.target.checked; save(); render(); });
+
+render();
+loadData().then(d => {
+  DATA = d;
+  const known = new Set(d.carriers.map(c => c.id));
+  state.carriers = state.carriers.filter(x => known.has(x));
+  document.getElementById("updated").textContent = `料金データ ${dateJa(d.updated_at)} 更新（金額は税込）`;
+  render();
+}).catch(() => {
+  document.getElementById("updated").textContent = "";
+  document.getElementById("main").innerHTML = `<div class="err">料金データを読み込めませんでした。時間をおいて、ページを開き直してください。</div>`;
+});
+</script>
+</body>
+</html>
