@@ -1,6 +1,6 @@
 // 料金診断の画面と計算（料金データは data/carriers.json から data-adapter.js が読み込む）
-const APP_VERSION = "2.9.1";
-const APP_DATE = "2026-11-27";
+const APP_VERSION = "2.10.3";
+const APP_DATE = "2026-11-29";
 document.getElementById("version").textContent = `v${APP_VERSION}（${APP_DATE.replace(/-/g, "/")} 更新・料金データ ${DATA.updated}）`;
 
 // ───── 更新チェック：公開中の version.json と比べて、古ければ「最新版に更新」ボタンを出す ─────
@@ -177,12 +177,24 @@ $("#addPerson").addEventListener("click", () => {
 renderPersons([defaultPerson()]);
 
 // ───── 料金計算 ─────
+// 対象年齢は短く（例「5〜18歳向け」）。年齢の数字が無いときだけ text を出す
+const eligBadge = p => {
+  const e = p.eligibility; if (!e) return "";
+  const lab = e.age_min != null || e.age_max != null
+    ? `${e.age_min != null ? e.age_min : ""}〜${e.age_max != null ? e.age_max + "歳" : ""}向け`.replace(/^〜/, "") : e.text;
+  return lab ? ` <small class="elig" title="${String(e.text || "").replace(/"/g, "&quot;")}">${lab}</small>` : "";
+};
 // 1人分：その会社のプランの中でいちばん安いものを選ぶ
 function bestPlan(c, person, ctx, famCount, oyako) {
   let best = null;
   const OY = DATA.uqOyako;
   const nowName = person.from === "uq" && person.now ? (DATA.currentPlans.uq.find(x => x.id === person.now) || {}).name : null;
   for (const p of c.plans) {
+    // 対象年齢のあるプラン：18歳以下（5〜18歳）の人だけ候補にする
+    if (p.eligibility) {
+      const e = p.eligibility;
+      if (!person.u18 || !((e.age_min == null || e.age_min <= 18) && (e.age_max == null || e.age_max >= 5))) continue;
+    }
     const tier = p.tiers.find(([cap]) => person.gb <= cap);
     if (!tier) continue;
     const base = tier[1];
@@ -240,8 +252,9 @@ function nowPlanCost(cid, p, person, ctx, famCount) {
   const famLabel = cid === "au" ? `家族割プラス（${famCount}回線）` : "家族セット割";
   if (cid === "au") { if (set) lines.push([setLabel, set]); if (fam) lines.push([famLabel, fam]); }
   else if (set >= fam) { if (set) lines.push([setLabel, set]); } else lines.push([famLabel, fam]);
-  if (ctx.card && p.card) lines.push([p.cardName || "au PAYカード払い割", p.card]);
-  if (p.contract) lines.push([`${p.contractName}（契約中の場合）`, p.contract]);
+  const cardOn = ctx.card && p.card;
+  if (cardOn) lines.push([p.cardName || "au PAYカード払い割", p.card]);
+  if (p.contract && !(p.contractOrCard && cardOn)) lines.push([`${p.contractName}（契約中の場合）`, p.contract]);
   const call = person.call === "short" ? p.callShort : person.call === "long" ? p.callLong : 0;
   const total = tier[1] - lines.reduce((a, [, v]) => a + v, 0) + call;
   const over = person.gb > tier[0];
@@ -548,7 +561,7 @@ function diagnose(e) {
       </div>
       ${d !== null ? `<div class="diff ${d > 0 ? "plus" : "minus"}">${d > 0 ? `今より月 ${yen(d)} 安い（年 ${yen(d * 12)}）` : `今より月 ${yen(-d)} 高い`}</div>` : ""}
       <table><thead><tr><th>人・プラン</th><th>月額</th></tr></thead><tbody>
-      ${o.rows.map((r, i) => `<tr><td>${n > 1 ? `${i + 1}人目 ` : ""}<span class="pill ${r.carrier.id}">${r.carrier.name}</span>${r.plan.name}（${r.capLabel}）${freshBadge(r.plan)}
+      ${o.rows.map((r, i) => `<tr><td>${n > 1 ? `${i + 1}人目 ` : ""}<span class="pill ${r.carrier.id}">${r.carrier.name}</span>${r.plan.name}${eligBadge(r.plan)}（${r.capLabel}）${freshBadge(r.plan)}
         <span class="disc">基本 ${yen(r.base)}${r.lines.map(([l, a]) => `／${l} −${yen(a)}`).join("")}${r.callLabel ? `／${r.callLabel}` : ""}</span></td>
         <td><b>${yen(r.total)}</b></td></tr>`).join("")}
       </tbody></table>
@@ -693,7 +706,7 @@ function personCard(persons, est, best, currentInput) {
         <div class="pc-arrow">→</div>
         <div class="pc-side new ${r.carrier.id}">
           <div class="pc-tag">${r.keep ? "そのまま" : "おすすめ"}</div>
-          <div class="pc-plan">${pillOf(r.carrier.id)}${r.plan.name}${freshBadge(r.plan)}</div>
+          <div class="pc-plan">${pillOf(r.carrier.id)}${r.plan.name}${eligBadge(r.plan)}${freshBadge(r.plan)}</div>
           <div class="pc-gb">${gbText(r.cap)}</div>
           <div class="pc-price">${yen(r.total)}<small>/月</small></div>
           ${tierLine(r.tiersInfo, p.gb)}
@@ -893,3 +906,38 @@ restoreForm();
 document.querySelectorAll("input[name=netPlan]").forEach(r => r.addEventListener("change", () => {
   if ($("#result").innerHTML) diagnose();
 }));
+
+
+// ───── 金額の入力：端末の純正キーボードを数字の面で出す ─────
+// iPhone は数字だけのテンキー、iPad はキーボードが数字・記号の面で開く（iPad の純正には数字だけのキーボードがない）
+const MONEY_SEL = "#form input.money";
+function markMoney() {
+  document.querySelectorAll("#form input[type=number]").forEach(el => {
+    el.type = "text";                       // type=number だと iPhone で数字だけのテンキーにならない
+    el.classList.add("money");
+  });
+  document.querySelectorAll(MONEY_SEL).forEach(el => {
+    el.setAttribute("inputmode", "numeric");
+    el.setAttribute("pattern", "[0-9]*");
+    el.setAttribute("enterkeyhint", "next");
+    el.setAttribute("autocomplete", "off");
+  });
+}
+// 全角の数字を半角に、数字以外は消す（日本語入力のまま押しても大丈夫）
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (!el.matches || !el.matches(MONEY_SEL)) return;
+  const v = el.value.replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, "").slice(0, 7);
+  if (v !== el.value) el.value = v;
+}, true);
+// キーボードの「次へ」で次の金額欄へ（閉じている欄は飛ばす）
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !e.target.matches || !e.target.matches(MONEY_SEL)) return;
+  e.preventDefault();
+  const list = [...document.querySelectorAll(MONEY_SEL)].filter(x => x.offsetParent !== null && !x.closest("details:not([open])"));
+  const next = list[list.indexOf(e.target) + 1];
+  if (next) next.focus(); else e.target.blur();
+});
+new MutationObserver(markMoney).observe($("#persons"), { childList: true });   // 人の欄を作り直したとき
+markMoney();
+
