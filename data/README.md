@@ -104,6 +104,7 @@
 | `toppings` | トッピング制（povo）：基本料金は `price` に 0円、データ・通話などは `plan.toppings` に `{id, name, yen, data_gb（使い放題は null）, validity_days / validity_hours, kind, …}` で並べる（`data_toppings` から改名） |
 | 条件の `values` | `home_internet`・`electricity`・`payment`・`contract` は `values` 必須（無いと機械判定できない）。`type: "other"` は `text` 必須 |
 | 支払い例の `inputs` | `data_gb` は必須。通話オプション込みの例は `call_option_ids` に入れる。照合できない例（キャンペーン価格など）は `skip_reason` に理由を書くと、不一致にせず一覧に出す |
+| 学割・年齢の割引 | ずっと続く割引は `discounts`（`kind: "age"`、条件 `{"type": "age", "min": …, "max": …}`）、申込期限のある期間限定のものは `campaigns`（`benefit.type: "monthly_discount"`・`months`・`apply_by`、条件に age）。学生・子ども向けのプランは `plan.eligibility`（`age_min`・`age_max`・`text`）。どれも料金プラン一覧の「学割・年齢の割引」に出る |
 | 初期費用 | `fees` の金額だけは小数可（IIJmio の SIM発行手数料 433.4円 など） |
 | 通話の範囲 | `covers` / `included` に `15min`（楽天）と `other`（留守番電話など）を追加 |
 | `amount` | `fixed`（定額）／`by_plan`（プランごと）／`by_lines`（回線数ごと）／`by_plan_lines`（プラン×回線数：auの家族割プラスなど） |

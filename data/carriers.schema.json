@@ -435,6 +435,31 @@
             "$ref": "#/$defs/topping"
           },
           "description": "トッピング制（povo など）。基本料金は price に 0 円で書き、データや通話はここに並べる"
+        },
+        "eligibility": {
+          "type": "object",
+          "description": "入れる人の条件（学生向け・子ども向けプランなど）。年齢の範囲と、画面に出す条件の文章",
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "age_min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "age_max": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "string",
+              "description": "例：申込時に18歳以下の人"
+            },
+            "other": {
+              "type": "string",
+              "description": "年齢以外の条件（学生証など）"
+            }
+          }
         }
       }
     },

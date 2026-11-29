@@ -46,7 +46,7 @@
   .chips .chip { padding: 0 12px; font-size: .9rem; }
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; font-size: .95rem; cursor: pointer; }
   .toggle input { width: 22px; height: 22px; }
-  .label { font-size: .85rem; color: var(--muted); font-weight: 700; }
+  .label { font-size: .94rem; color: var(--muted); font-weight: 700; }
 
   main { max-width: 1320px; margin: 0 auto; padding: 16px 16px 60px; }
   .notice { background: var(--warn-weak); color: var(--text); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin: 0 0 14px; }
@@ -65,7 +65,7 @@
   tr.ended td { color: var(--ended); background: color-mix(in srgb, var(--ended) 10%, var(--card)); }
   td.num { white-space: nowrap; }
   .price { min-width: 230px; }
-  .small { font-size: .88rem; color: var(--muted); }
+  .small { font-size: .94rem; color: var(--muted); }
   .endtag { display: inline-block; font-size: .85rem; font-weight: 700; color: var(--ended); border: 1px solid var(--ended); border-radius: 6px; padding: 0 7px; margin-top: 2px; }
   .linkbtn { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: 0 2px; min-height: 44px; font-size: .92rem; }
 
@@ -77,7 +77,7 @@
   .carrier { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px; scroll-margin-top: 190px; }
   .chead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
   .chead h2 { font-size: 1.25rem; margin: 0; }
-  .kind { font-size: .85rem; font-weight: 700; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+  .kind { font-size: .94rem; font-weight: 700; padding: 0 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
   h3 { font-size: 1.05rem; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
   .box { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
@@ -89,7 +89,8 @@
   .box ul { margin: 0; padding-left: 1.2em; }
   .amount { font-weight: 700; }
   .cond { margin: 4px 0; }
-  .rel { color: var(--muted); font-size: .9rem; margin: 2px 0; }
+  .agetext { margin: 2px 0; }
+  .rel { color: var(--muted); font-size: .94rem; margin: 2px 0; }
   .sub td, .sub th { padding: 6px 10px; font-size: .92rem; }
   .sub { background: var(--card); border: 1px solid var(--line); border-radius: 8px; display: block; overflow-x: auto; }
   .sub table { min-width: 480px; }
@@ -123,6 +124,7 @@
         <div class="seg" role="group" aria-label="表示の切り替え">
           <button type="button" class="chip" data-view="table" aria-pressed="true">一覧表</button>
           <button type="button" class="chip" data-view="detail" aria-pressed="false">会社ごとの詳細</button>
+          <button type="button" class="chip" data-view="gakuwari" aria-pressed="false">学割・年齢の割引</button>
         </div>
       </div>
     </div>
@@ -144,7 +146,7 @@ const state = { view: "table", carriers: [], showEnded: false, sort: "price" };
 try {
   const s = JSON.parse(localStorage.getItem(STORE) || "null");
   if (s && typeof s === "object") {
-    if (s.view === "table" || s.view === "detail") state.view = s.view;
+    if (s.view === "table" || s.view === "detail" || s.view === "gakuwari") state.view = s.view;
     if (Array.isArray(s.carriers)) state.carriers = s.carriers.filter(x => typeof x === "string");
     state.showEnded = s.showEnded === true;
     if (["price", "cap", "carrier"].includes(s.sort)) state.sort = s.sort;
@@ -231,7 +233,10 @@ function renderTable() {
       <td>${esc(callIncluded(p))}</td>
       <td class="small">${esc(p.checked_at || "")}<br>${freshBadge(p)}</td></tr>`;
   }).join("");
+  const noActive = DATA.carriers.filter(c => selected(c) && !state.showEnded && c.plans.length && !c.plans.some(p => p.status !== "ended"));
+  const noActiveHtml = noActive.length ? `<p class="notice" id="noActiveNote">受付中のプランが未収録の会社：${noActive.map(c => `${esc(c.name)}（受付終了のプラン ${c.plans.length}件あり。『受付終了のプランも表示』で見られます）`).join("、")}</p>` : "";
   return `
+    ${noActiveHtml}
     <p class="notice">月額は割引前の金額です。割引には条件があります（会社ごとの詳細で条件と一緒に確認できます）</p>
     <div class="sortbar"><span class="label">並べ替え</span>
       ${sortBtn("price", "月額の安い順")}${sortBtn("cap", "データ容量の多い順")}${sortBtn("carrier", "会社順")}
@@ -314,6 +319,10 @@ function callOptionsHtml(c) {
   return `<h3>通話オプション</h3><div class="sub"><table><thead><tr><th>名前</th><th>料金</th><th>範囲</th><th>確認日</th></tr></thead><tbody>
     ${o.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(yen(x.yen))}</td><td>${esc(COVERS[x.covers] || x.covers)}</td><td class="small">${esc(x.checked_at || "")} ${freshBadge(x)}</td></tr>`).join("")}</tbody></table></div>`;
 }
+function noActivePlans(c) {
+  if (state.showEnded || !c.plans.length) return `<div class="empty">プランはまだ料金データに入っていません</div>`;
+  return `<div class="empty" data-noactive="${esc(c.id)}">受付中のプランはまだ料金データに入っていません（受付終了のプラン ${c.plans.length}件）<br><button type="button" class="chip" data-showended="1">受付終了のプランを表示する</button></div>`;
+}
 function renderDetail() {
   const cs = DATA.carriers.filter(selected);
   if (!cs.length) return `<div class="empty">表示する会社がありません</div>`;
@@ -322,12 +331,90 @@ function renderDetail() {
     return `<section class="carrier" id="carrier-${esc(c.id)}" data-carrier="${esc(c.id)}">
       <div class="chead"><h2>${esc(c.name)}</h2><span class="kind">${esc(KIND[c.kind] || c.kind)}</span>
         ${link(c.source_url, "公式ページ")} <span class="small">${esc(c.checked_at || "")} ${freshBadge(c)}</span></div>
-      <h3>プラン（${plans.length}件）</h3>
-      ${plans.length ? `<div class="grid">${plans.map(p => planHtml(c, p)).join("")}</div>` : `<div class="empty">受付中のプランはありません（上の「受付終了のプランも表示」で旧プランを表示できます）</div>`}
+      <h3>プラン（${plans.length}件${!state.showEnded && c.plans.length > plans.length ? `／受付終了 ${c.plans.length - plans.length}件は非表示` : ""}）</h3>
+      ${plans.length ? `<div class="grid">${plans.map(p => planHtml(c, p)).join("")}</div>` : noActivePlans(c)}
       ${toppingsHtml(c)}
       ${(c.discounts || []).length ? `<h3>割引（${c.discounts.length}件）</h3><div class="grid">${c.discounts.map(d => discountHtml(d, c)).join("")}</div>` : `<h3>割引</h3><div class="small">割引のデータはありません</div>`}
       ${feesHtml(c)}
       ${callOptionsHtml(c)}
+    </section>`;
+  }).join("");
+}
+
+// ── 学割・年齢の割引 ──
+function ageConds(conds) {
+  const out = [];
+  (conds || []).forEach(k => {
+    if (!k) return;
+    if (k.type === "age") out.push(k);
+    if (Array.isArray(k.of)) out.push(...ageConds(k.of));
+    if (Array.isArray(k.any_of)) out.push(...ageConds(k.any_of));
+  });
+  return out;
+}
+function ageRange(min, max) {
+  if (min != null && max != null) return `${min}〜${max}歳`;
+  if (max != null) return `${max}歳以下`;
+  if (min != null) return `${min}歳以上`;
+  return "";
+}
+function ageLine(conds) {
+  const a = ageConds(conds);
+  if (!a.length) return "";
+  return a.map(k => `<div class="agetext"><b>対象の年齢：</b>${esc(ageRange(k.min, k.max))}` +
+    (k.scope === "any_family_member" ? `<br><span class="small">家族の誰かが条件を満たせば、家族も対象</span>` : "") + `</div>`).join("");
+}
+function ageDiscountHtml(d, c) {
+  return discountHtml(d, c).replace(/(<h4>.*?<\/h4>)/, `$1${ageLine(d.conditions)}`);
+}
+function benefitText(b) {
+  b = b || {};
+  let t = "";
+  if (b.type === "monthly_discount") t = b.yen != null ? `${yen(b.yen)}引き/月` : "月額割引";
+  else if (b.type === "points") t = b.yen != null ? `${num(b.yen)}ポイント` : "ポイント";
+  else if (b.type === "cashback") t = b.yen != null ? `${yen(b.yen)}キャッシュバック` : "キャッシュバック";
+  else if (b.type === "device_discount") t = b.yen != null ? `端末代 ${yen(b.yen)}引き` : "端末代割引";
+  else if (b.type === "data") t = "データ増量";
+  else t = b.yen != null ? yen(b.yen) : "";
+  if (b.months) t += `（${b.months}か月間）`;
+  return t;
+}
+function campaignHtml(k, c) {
+  const b = k.benefit || {};
+  return `<div class="box" data-campaign="${esc(k.id)}">
+    <h4>${esc(k.name)}</h4>${ageLine(k.conditions)}
+    <div class="amount">${esc(benefitText(b))}${b.text ? ` <span class="small">${esc(b.text)}</span>` : ""}</div>
+    <div class="cond"><b>条件：</b>${esc(k.condition_text)}</div>
+    <div class="rel">期間：${k.starts_on ? esc(dateJa(k.starts_on)) + "から" : "開始日の記載なし"}／申込期限：${k.apply_by ? esc(dateJa(k.apply_by)) : "終了日未定"}</div>
+    <div class="small">${link(k.source_url)} ${esc(k.checked_at || "")} ${freshBadge(k)}</div></div>`;
+}
+function eligPlanHtml(c, p) {
+  const e = p.eligibility;
+  const ended = p.status === "ended";
+  return `<div class="box ${ended ? "ended" : ""}" data-eligplan="${esc(p.id)}">
+    <h4>${esc(p.name)}</h4>
+    ${ended ? `<span class="endtag">${esc(endedText(p))}</span>` : ""}
+    ${ageRange(e.age_min, e.age_max) ? `<div class="agetext"><b>対象の年齢：</b>${esc(ageRange(e.age_min, e.age_max))}</div>` : ""}
+    <div class="amount">${esc(priceText(p))}<span class="small">（割引前）</span></div>
+    <div class="cond"><b>条件：</b>${esc(e.text)}</div>
+    ${e.other ? `<div class="rel">そのほかの条件：${esc(e.other)}</div>` : ""}
+    <div class="small">${link(p.source_url)} ${esc(p.checked_at || "")} ${freshBadge(p)}</div></div>`;
+}
+function renderGakuwari() {
+  const cs = DATA.carriers.filter(selected);
+  if (!cs.length) return `<div class="empty">表示する会社がありません</div>`;
+  return `<p class="notice">学割は申込期限や年齢の数え方（申込時点など）に条件があります。申込前に公式ページで確認してください</p>` + cs.map(c => {
+    const ds = (c.discounts || []).filter(d => d.kind === "age" || ageConds(d.conditions).length);
+    const ks = (c.campaigns || []).filter(k => ageConds(k.conditions).length);
+    const ps = c.plans.filter(p => p.eligibility && visiblePlan(p));
+    const n = ds.length + ks.length + ps.length;
+    return `<section class="carrier" id="carrier-${esc(c.id)}" data-carrier="${esc(c.id)}">
+      <div class="chead"><h2>${esc(c.name)}</h2><span class="kind">${esc(KIND[c.kind] || c.kind)}</span>
+        ${link(c.source_url, "公式ページ")}</div>
+      ${n ? "" : `<div class="empty" data-nogaku="${esc(c.id)}">この料金データには学割・年齢の割引が入っていません</div>`}
+      ${ds.length ? `<h3>割引（${ds.length}件）</h3><div class="grid">${ds.map(d => ageDiscountHtml(d, c)).join("")}</div>` : ""}
+      ${ks.length ? `<h3>キャンペーン（${ks.length}件）</h3><div class="grid">${ks.map(k => campaignHtml(k, c)).join("")}</div>` : ""}
+      ${ps.length ? `<h3>年齢・学生向けの条件があるプラン（${ps.length}件）</h3><div class="grid">${ps.map(p => eligPlanHtml(c, p)).join("")}</div>` : ""}
     </section>`;
   }).join("");
 }
@@ -344,7 +431,7 @@ function render() {
   document.getElementById("showEnded").checked = state.showEnded;
   if (!DATA) return;
   renderChips();
-  document.getElementById("main").innerHTML = state.view === "table" ? renderTable() : renderDetail();
+  document.getElementById("main").innerHTML = state.view === "table" ? renderTable() : state.view === "gakuwari" ? renderGakuwari() : renderDetail();
 }
 async function loadData() {
   let lastErr;
@@ -362,6 +449,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.view) { state.view = t.dataset.view; save(); render(); window.scrollTo(0, 0); }
+  else if (t.dataset.showended) { state.showEnded = true; save(); render(); }
   else if (t.dataset.sort) { state.sort = t.dataset.sort; save(); render(); }
   else if (t.dataset.carrier !== undefined && t.closest("#carrierChips")) {
     const id = t.dataset.carrier;
