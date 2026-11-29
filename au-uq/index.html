@@ -75,6 +75,7 @@
   .cmp .who { font-weight: 800; white-space: nowrap; }
   .save-cell { white-space: nowrap; font-weight: 800; }
   .h3 { font-size: .98rem; margin: 14px 0 4px; }
+  .elig { font-size: .72rem; font-weight: 700; color: #555; margin-left: 4px; white-space: nowrap; }
   .fresh { display: inline-block; font-size: .72rem; font-weight: 800; padding: 0 7px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
   .fresh.warn { background: #fef3c7; color: #92400e; }
   .fresh.alert { background: #fee2e2; color: #b91c1c; }
@@ -393,14 +394,14 @@
   </div>
 </main>
 
-<script src="plans.js?v=2.10.2"></script>
-<script src="data-adapter.js?v=2.10.2"></script>
+<script src="plans.js?v=2.10.3"></script>
+<script src="data-adapter.js?v=2.10.3"></script>
 <script>
 // 料金データ（data/carriers.json）を読み込んでから画面を動かす
 loadCarrierData().then(json => {
   applyCarrierData(json);
   const s = document.createElement("script");
-  s.src = "app.js?v=2.10.2";
+  s.src = "app.js?v=2.10.3";
   document.body.appendChild(s);
 }).catch(err => {
   const el = document.getElementById("loadError");

@@ -40,6 +40,7 @@
       callLong: incl === "unlimited" ? 0 : (longOpt ? longOpt.yen : 0),
       checked_at: p.checked_at, confidence: p.confidence || "confirmed", source_url: p.source_url,
     };
+    if (p.eligibility) out.eligibility = p.eligibility;
     if (p.status === "ended") out.ended = ERA(p.ended_on) || "受付終了";
 
     // 少ない月の自動割引（〜5GB など）
