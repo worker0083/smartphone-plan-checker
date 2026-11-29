@@ -28,6 +28,7 @@
 | 2026-11-29 | review | sonnet | medium | 成功 | 0 | 普通 | PR #2（ドコモ・ソフトバンクの受付中プラン、学割）：validate OK・支払い例50件一致。条件付きで取り込み可 |
 | 2026-11-29 | design | opus | high | 成功 | 0 | 軽 | PR #2 の U18バリュープランが au-uq で大人にすすめられる問題を発見し、eligibility の判定方針を決定 |
 | 2026-11-29 | implement | sonnet | medium | 成功 | 0 | 軽 | au-uq v2.10.3：対象年齢のあるプランは「18歳以下」の人だけ候補に。138通り金額一致・kuro版は oyako 2条件のみ変化。表示の短縮はメインで追加 |
+| 2026-11-29 | chore | haiku | low | 成功 | 0 | 軽 | v2.10.3 のコミット・プッシュ（branch・main） |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
