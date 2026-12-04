@@ -96,6 +96,22 @@
   .sub table { min-width: 480px; }
   .empty { color: var(--muted); padding: 24px; text-align: center; }
 
+  .discbar { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; }
+  .discbar .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 4px 0; }
+  .discbar .grp .label { min-width: 6.5em; }
+  .discbar .chip { border-radius: 10px; min-width: 56px; }
+  .discbar .main { font-weight: 700; }
+  .discbar .note { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  .after { font-weight: 800; font-size: 1.15rem; }
+  .teika { color: var(--muted); font-size: .88rem; margin-left: 6px; }
+  .tierline { margin: 2px 0; }
+  .limited { display: block; color: var(--warn); font-size: .85rem; }
+  details.bk { margin-top: 4px; }
+  details.bk summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: .92rem; cursor: pointer; }
+  .bk ul { margin: 0 0 6px; padding-left: 1.1em; font-size: .92rem; }
+  .bk li.off { color: var(--muted); }
+  .bk .th { font-weight: 700; font-size: .9rem; margin-top: 4px; }
+
   @media (max-width: 720px) {
     body { font-size: 15px; }
     .hd { position: static; display: contents; }
@@ -141,7 +157,8 @@
 "use strict";
 const STORE = "plans-list-state-v1";
 let DATA = null;
-const state = { view: "table", carriers: [], showEnded: false, sort: "price" };
+const state = { view: "table", carriers: [], showEnded: false, sort: "price",
+  disc: false, home: false, elec: false, famLines: 1, card: false, u18: false };
 
 try {
   const s = JSON.parse(localStorage.getItem(STORE) || "null");
@@ -150,6 +167,9 @@ try {
     if (Array.isArray(s.carriers)) state.carriers = s.carriers.filter(x => typeof x === "string");
     state.showEnded = s.showEnded === true;
     if (["price", "cap", "carrier"].includes(s.sort)) state.sort = s.sort;
+    state.disc = s.disc === true; state.home = s.home === true; state.elec = s.elec === true;
+    state.card = s.card === true; state.u18 = s.u18 === true;
+    if ([1, 2, 3, 4].includes(s.famLines)) state.famLines = s.famLines;
   }
 } catch (e) {}
 function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
@@ -210,13 +230,128 @@ function allPlans() {
 const selected = c => state.carriers.length === 0 || state.carriers.includes(c.id);
 const visiblePlan = p => state.showEnded || p.status !== "ended";
 
+
+// ── 割引の計算（描画とは分けてあり、window.applyDiscounts でテストから呼べる） ──
+// opts: { home, elec, lines(1〜4), card, u18 } → { tiers:[{gb, upTo, base, after, lines:[{name, yen, months, startsAfter, applied, reason}]}] }
+function condsFind(conds, type) {
+  const out = [];
+  (conds || []).forEach(k => {
+    if (!k) return;
+    if (k.type === type) out.push(k);
+    if (Array.isArray(k.of)) out.push(...condsFind(k.of, type));
+    if (Array.isArray(k.any_of)) out.push(...condsFind(k.any_of, type));
+  });
+  return out;
+}
+function discountYen(d, plan, lines) {
+  const a = d.amount || {};
+  const pick = rows => { const r = (rows || []).filter(x => x.min_lines <= lines); return r.length ? Math.max(...r.map(x => x.yen)) : 0; };
+  if (a.type === "fixed") return d.kind === "family" ? (lines >= 2 ? a.yen : 0) : (a.yen || 0);
+  if (a.type === "by_plan") return (a.table && a.table[plan.id]) || 0;
+  if (a.type === "by_lines") return pick(a.table);
+  if (a.type === "by_plan_lines") return pick(a.table && a.table[plan.id]);
+  return 0;
+}
+function usageOk(d, gb) {
+  return (d.conditions || []).every(k => {
+    if (k.type === "data_usage_max") return gb <= k.max;
+    if (k.type === "data_usage_min") return gb > k.min;
+    return true;
+  });
+}
+function wanted(d, o) {
+  if (d.kind === "set_home") return !!o.home || (!!o.elec && condsFind(d.conditions, "electricity").length > 0);
+  if (d.kind === "set_electricity") return !!o.elec;
+  if (d.kind === "family") return o.lines >= 2;
+  if (d.kind === "payment") return !!o.card;
+  if (d.kind === "age") return !!o.u18;
+  return false;
+}
+function planTiers(plan) {
+  const pr = plan.price || {};
+  const top = plan.toppings && plan.toppings.length;
+  if (top) return [{ gb: null, upTo: null, base: pr.yen || 0, noDisc: true }];
+  if (pr.type === "tiered") {
+    let prev = null;
+    return pr.tiers.map(t => {
+      // 上限なしの段階：容量が無制限なら 9999、上限があるならその上限（なければ前の段階+1）
+      const cap = plan.data && plan.data.cap_gb;
+      const gb = t.up_to_gb != null ? t.up_to_gb : (cap == null ? 9999 : Math.max(cap, prev != null ? prev + 1 : 0));
+      if (t.up_to_gb != null) prev = t.up_to_gb;
+      return { gb, upTo: t.up_to_gb, base: t.yen };
+    });
+  }
+  if (pr.type === "metered") return [{ gb: pr.included_gb, upTo: null, base: pr.base_yen }];
+  const cap = plan.data && plan.data.cap_gb;
+  return [{ gb: cap == null ? 9999 : cap, upTo: null, base: pr.yen }];
+}
+function applyDiscounts(carrier, plan, opts) {
+  const o = Object.assign({ home: false, elec: false, lines: 1, card: false, u18: false }, opts || {});
+  const all = carrier.discounts || [];
+  const ids = plan.discount_ids || [];
+  const tiers = planTiers(plan).map(t => {
+    const res = { gb: t.gb, upTo: t.upTo, base: t.base, after: t.base, lines: [] };
+    if (t.noDisc) return res;
+    const cands = ids.map(id => all.find(d => d.id === id)).filter(d => d && wanted(d, o) && usageOk(d, t.gb))
+      .map(d => ({ d, yen: discountYen(d, plan, o.lines) })).filter(x => x.yen > 0)
+      .sort((a, b) => b.yen - a.yen);
+    const adopted = [];
+    cands.forEach(({ d, yen }) => {
+      const clash = adopted.some(x => (d.exclusive_group && x.exclusive_group === d.exclusive_group) ||
+        (d.not_combinable_with || []).includes(x.id) || (x.not_combinable_with || []).includes(d.id));
+      const line = { name: d.name, yen, months: d.duration_months || null, startsAfter: d.starts_after_months || null, applied: !clash, reason: clash ? "併用不可で未適用" : "" };
+      if (!clash) adopted.push(d);
+      res.lines.push(line);
+    });
+    res.after = Math.max(0, t.base - res.lines.filter(l => l.applied).reduce((s, l) => s + l.yen, 0));
+    return res;
+  });
+  return { tiers };
+}
+window.applyDiscounts = applyDiscounts;
+const discOpts = () => ({ home: state.home, elec: state.elec, lines: state.famLines, card: state.card, u18: state.u18 });
+function discKey(c, p) {
+  if (state.disc) return applyDiscounts(c, p, discOpts()).tiers[0].after;
+  return priceKey(p);
+}
+const sign = n => `−${num(n)}円`;
+function lineText(l) {
+  return `${l.name} ${sign(l.yen)}` + (l.months ? `（${l.months}か月間）` : "") + (l.startsAfter ? `（${l.startsAfter}か月目以降）` : "") + (l.applied ? "" : `　${l.reason}`);
+}
+function discPriceCell(c, p) {
+  const r = applyDiscounts(c, p, discOpts());
+  const multi = r.tiers.length > 1;
+  const label = t => multi ? (t.upTo != null ? `〜${t.upTo}GB ` : "それ以上 ") : "";
+  const top = p.toppings && p.toppings.length;
+  const tl = r.tiers.map(t => `<div class="tierline"><span class="small">${esc(label(t))}</span><span class="after">${esc(yen(t.after))}</span><span class="teika">定価 ${esc(yen(t.base))}</span></div>`).join("");
+  const limited = r.tiers.some(t => t.lines.some(l => l.applied && (l.months || l.startsAfter)));
+  const sec = r.tiers.map(t => {
+    const li = t.lines.length ? `<ul>${t.lines.map(l => `<li class="${l.applied ? "" : "off"}">${esc(lineText(l))}</li>`).join("")}</ul>` : `<div class="small">適用できる割引はありません</div>`;
+    return (multi ? `<div class="th">${esc(label(t).trim())}（定価 ${esc(yen(t.base))} → ${esc(yen(t.after))}）</div>` : "") + li;
+  }).join("");
+  return tl + (limited ? `<span class="limited">期間限定の割引を含む</span>` : "") +
+    (top ? `<div class="small">基本料金のみ（トッピング別）。割引は計算に入れていません</div>` : "") +
+    `<details class="bk"><summary>割引の内訳</summary>${sec}</details>` +
+    (top ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
+}
+function discBar() {
+  const sw = `<div class="grp"><button type="button" class="chip main" role="switch" id="discSwitch" data-disc="1" aria-checked="${state.disc}" aria-pressed="${state.disc}">割引を適用して見る：${state.disc ? "ON" : "OFF"}</button></div>`;
+  const tg = (k, label) => `<div class="grp"><span class="label">${label}</span>
+    <button type="button" class="chip" data-opt="${k}" data-val="1" aria-pressed="${state[k]}">ON</button>
+    <button type="button" class="chip" data-opt="${k}" data-val="0" aria-pressed="${!state[k]}">OFF</button></div>`;
+  const fam = `<div class="grp"><span class="label">家族回線数</span>${[1, 2, 3, 4].map(n => `<button type="button" class="chip" data-fam="${n}" aria-pressed="${state.famLines === n}">${n === 4 ? "4以上" : n}</button>`).join("")}</div>`;
+  return `<div class="discbar" id="discBar">${sw}
+    ${state.disc ? `${tg("home", "自宅ネット")}${tg("elec", "でんきセット")}${fam}${tg("card", "カード払い")}${tg("u18", "U18・子ども")}` : ""}
+    <p class="note">割引の条件は公式で確認してください。表示はすべての条件を満たした場合の目安です</p></div>`;
+}
+
 // ── 一覧表 ──
 function renderTable() {
   let rows = allPlans().filter(r => selected(r.c) && visiblePlan(r.p));
   const by = state.sort;
   rows.sort((a, b) => {
     let d = 0;
-    if (by === "price") d = priceKey(a.p) - priceKey(b.p);
+    if (by === "price") d = discKey(a.c, a.p) - discKey(b.c, b.p);
     else if (by === "cap") d = capKey(a.p) === capKey(b.p) ? 0 : (capKey(b.p) > capKey(a.p) ? 1 : -1);
     return d || a.ci - b.ci || a.pi - b.pi;
   });
@@ -224,7 +359,7 @@ function renderTable() {
   const th = (k, label) => `<th><button type="button" class="sortbtn ${by === k ? "on" : ""}" data-sort="${k}" title="この列で並べ替え">${label}${by === k ? "（並べ替え中）" : ""}</button></th>`;
   const body = rows.map(({ c, p }) => {
     const ended = p.status === "ended";
-    const priceCell = esc(priceText(p)) + (p.toppings && p.toppings.length ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
+    const priceCell = state.disc ? discPriceCell(c, p) : esc(priceText(p)) + (p.toppings && p.toppings.length ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
     return `<tr class="${ended ? "ended" : ""}">
       <td>${esc(c.name)}</td>
       <td>${esc(p.name)}${ended ? `<br><span class="endtag">${esc(endedText(p))}</span>` : ""}</td>
@@ -237,12 +372,13 @@ function renderTable() {
   const noActiveHtml = noActive.length ? `<p class="notice" id="noActiveNote">受付中のプランが未収録の会社：${noActive.map(c => `${esc(c.name)}（受付終了のプラン ${c.plans.length}件あり。『受付終了のプランも表示』で見られます）`).join("、")}</p>` : "";
   return `
     ${noActiveHtml}
-    <p class="notice">月額は割引前の金額です。割引には条件があります（会社ごとの詳細で条件と一緒に確認できます）</p>
+    ${discBar()}
+    ${state.disc ? "" : `<p class="notice">月額は割引前の金額です。割引には条件があります（会社ごとの詳細で条件と一緒に確認できます）</p>`}
     <div class="sortbar"><span class="label">並べ替え</span>
       ${sortBtn("price", "月額の安い順")}${sortBtn("cap", "データ容量の多い順")}${sortBtn("carrier", "会社順")}
       <span class="count">${rows.length}件</span></div>
     ${rows.length ? `<div class="tablewrap"><table>
-      <thead><tr>${th("carrier", "会社")}<th>プラン名</th>${th("cap", "データ容量")}${th("price", "月額（割引前）")}<th>通話（込みの範囲）</th><th>確認日</th></tr></thead>
+      <thead><tr>${th("carrier", "会社")}<th>プラン名</th>${th("cap", "データ容量")}${th("price", state.disc ? "月額（割引適用後）" : "月額（割引前）")}<th>通話（込みの範囲）</th><th>確認日</th></tr></thead>
       <tbody>${body}</tbody></table></div>` : `<div class="empty">表示できるプランがありません</div>`}`;
 }
 
@@ -448,7 +584,10 @@ async function loadData() {
 document.addEventListener("click", e => {
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.dataset.view) { state.view = t.dataset.view; save(); render(); window.scrollTo(0, 0); }
+  if (t.dataset.disc) { state.disc = !state.disc; save(); render(); }
+  else if (t.dataset.opt) { state[t.dataset.opt] = t.dataset.val === "1"; save(); render(); }
+  else if (t.dataset.fam) { state.famLines = +t.dataset.fam; save(); render(); }
+  else if (t.dataset.view) { state.view = t.dataset.view; save(); render(); window.scrollTo(0, 0); }
   else if (t.dataset.showended) { state.showEnded = true; save(); render(); }
   else if (t.dataset.sort) { state.sort = t.dataset.sort; save(); render(); }
   else if (t.dataset.carrier !== undefined && t.closest("#carrierChips")) {
