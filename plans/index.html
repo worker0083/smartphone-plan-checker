@@ -265,9 +265,10 @@ function wanted(d, o) {
   if (d.kind === "family") return o.lines >= 2;
   if (d.kind === "payment") return !!o.card;
   if (d.kind === "age") return !!o.u18;
+  if (d.kind === "usage") return true;
   return false;
 }
-function planTiers(plan) {
+function planTiers(plan, all) {
   const pr = plan.price || {};
   const top = plan.toppings && plan.toppings.length;
   if (top) return [{ gb: null, upTo: null, base: pr.yen || 0, noDisc: true }];
@@ -283,23 +284,32 @@ function planTiers(plan) {
   }
   if (pr.type === "metered") return [{ gb: pr.included_gb, upTo: null, base: pr.base_yen }];
   const cap = plan.data && plan.data.cap_gb;
-  return [{ gb: cap == null ? 9999 : cap, upTo: null, base: pr.yen }];
+  const ths = [];
+  (plan.discount_ids || []).forEach(id => {
+    const d = (all || []).find(x => x.id === id);
+    if (d && d.kind === "usage") (d.conditions || []).forEach(k => { if (k.type === "data_usage_max") ths.push(k.max); });
+  });
+  const tiers = [...new Set(ths)].sort((a, b) => a - b).map(g => ({ gb: g, upTo: g, base: pr.yen }));
+  tiers.push({ gb: cap == null ? 9999 : cap, upTo: null, base: pr.yen });
+  return tiers;
 }
 function applyDiscounts(carrier, plan, opts) {
   const o = Object.assign({ home: false, elec: false, lines: 1, card: false, u18: false }, opts || {});
   const all = carrier.discounts || [];
   const ids = plan.discount_ids || [];
-  const tiers = planTiers(plan).map(t => {
+  const tiers = planTiers(plan, all).map(t => {
     const res = { gb: t.gb, upTo: t.upTo, base: t.base, after: t.base, lines: [] };
     if (t.noDisc) return res;
     const cands = ids.map(id => all.find(d => d.id === id)).filter(d => d && wanted(d, o) && usageOk(d, t.gb))
       .map(d => ({ d, yen: discountYen(d, plan, o.lines) })).filter(x => x.yen > 0)
       .sort((a, b) => b.yen - a.yen);
+    const overriddenBy = {};
+    cands.forEach(({ d }) => (d.overrides || []).forEach(id => { overriddenBy[id] = d.name; }));
     const adopted = [];
     cands.forEach(({ d, yen }) => {
-      const clash = adopted.some(x => (d.exclusive_group && x.exclusive_group === d.exclusive_group) ||
+      const clash = !!overriddenBy[d.id] || adopted.some(x => (d.exclusive_group && x.exclusive_group === d.exclusive_group) ||
         (d.not_combinable_with || []).includes(x.id) || (x.not_combinable_with || []).includes(d.id));
-      const line = { name: d.name, yen, months: d.duration_months || null, startsAfter: d.starts_after_months || null, applied: !clash, reason: clash ? "併用不可で未適用" : "" };
+      const line = { name: d.name, yen, months: d.duration_months || null, startsAfter: d.starts_after_months || null, applied: !clash, reason: clash ? (overriddenBy[d.id] ? `${overriddenBy[d.id]}が優先されるため未適用` : "併用不可で未適用") : "" };
       if (!clash) adopted.push(d);
       res.lines.push(line);
     });
@@ -317,6 +327,17 @@ function discKey(c, p) {
 const sign = n => `−${num(n)}円`;
 function lineText(l) {
   return `${l.name} ${sign(l.yen)}` + (l.months ? `（${l.months}か月間）` : "") + (l.startsAfter ? `（${l.startsAfter}か月目以降）` : "") + (l.applied ? "" : `　${l.reason}`);
+}
+function usageTierNote(c, p) {
+  const pr = p.price || {};
+  if (pr.type !== "flat") return "";
+  return (p.discount_ids || []).map(id => (c.discounts || []).find(d => d.id === id))
+    .filter(d => d && d.kind === "usage")
+    .map(d => {
+      const mx = (d.conditions || []).find(k => k.type === "data_usage_max");
+      const off = d.amount && d.amount.type === "fixed" ? d.amount.yen : 0;
+      return mx && off ? `<div class="small">〜${mx.max}GBの月 ${yen(Math.max(0, (pr.yen || 0) - off))}</div>` : "";
+    }).join("");
 }
 function discPriceCell(c, p) {
   const r = applyDiscounts(c, p, discOpts());
@@ -359,7 +380,7 @@ function renderTable() {
   const th = (k, label) => `<th><button type="button" class="sortbtn ${by === k ? "on" : ""}" data-sort="${k}" title="この列で並べ替え">${label}${by === k ? "（並べ替え中）" : ""}</button></th>`;
   const body = rows.map(({ c, p }) => {
     const ended = p.status === "ended";
-    const priceCell = state.disc ? discPriceCell(c, p) : esc(priceText(p)) + (p.toppings && p.toppings.length ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
+    const priceCell = state.disc ? discPriceCell(c, p) : esc(priceText(p)) + usageTierNote(c, p) + (p.toppings && p.toppings.length ? ` <button type="button" class="linkbtn" data-goto="${esc(c.id)}">詳細で見る</button>` : "");
     return `<tr class="${ended ? "ended" : ""}">
       <td>${esc(c.name)}</td>
       <td>${esc(p.name)}${ended ? `<br><span class="endtag">${esc(endedText(p))}</span>` : ""}</td>
