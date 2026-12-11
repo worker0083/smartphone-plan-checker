@@ -68,7 +68,11 @@
   .total-box { margin-top: 12px; }
   header.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
   header.top .lead { margin: 0; }
-  .ver { text-align: right; }
+  .ver { text-align: right; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+  /* ヘッダーのボタン（各社料金プラン・料金表）は同じ大きさ */
+  .hdr-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; padding: 0 16px;
+    font-weight: 800; font-size: .95rem; line-height: 1.2; border-radius: 10px; border: 2px solid; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .hdr-plans { border-color: #2563eb; background: #eef4ff; color: #1d4ed8; }
   .pill.other { background: var(--muted); }
   .cmp td { vertical-align: top; }
   .cmp .arrow { color: var(--muted); padding: 0 2px; }
@@ -232,10 +236,10 @@
   @media (min-width: 1000px) {
     html, body { height: 100%; }
     body { overflow: hidden; }
-    main { max-width: 1440px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 12px 20px 0; }
-    header.top { margin-bottom: 10px; align-items: center; flex-wrap: nowrap; }
+    main { max-width: 1440px; height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 20px 0; }
+    header.top { margin-bottom: 10px; align-items: center; flex-wrap: nowrap; flex-shrink: 0; }
     header.top > div:first-child { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
-    .ver { white-space: nowrap; }
+    .ver { white-space: nowrap; flex-wrap: nowrap; flex-shrink: 0; }
     header.top h1 { font-size: 1.45rem; margin: 0; }
     header.top .lead { font-size: .85rem; }
     .update-bar { margin-bottom: 10px; }
@@ -283,7 +287,7 @@
       <h1>料金診断</h1>
       <p class="lead">他社からの乗り換えも、今の au・UQ mobile の見直しも。1人ずつ入れるだけで、家族割・セット割まで計算します。</p>
     </div>
-    <div class="ver"><span class="version" id="version"></span><a href="../plans/" style="display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.85rem;margin-right:8px">料金プラン一覧</a><button type="button" class="linkbtn" id="checkBtn">更新を確認</button></div>
+    <div class="ver"><span class="version" id="version"></span><a href="../plans/" class="hdr-btn hdr-plans">各社料金プラン</a><button type="button" class="linkbtn" id="checkBtn">更新を確認</button></div>
   </header>
 
   <div class="layout">
@@ -394,19 +398,19 @@
   </div>
 </main>
 
-<script src="plans.js?v=2.11.1"></script>
-<script src="data-adapter.js?v=2.11.1"></script>
+<script src="plans.js?v=2.11.2"></script>
+<script src="data-adapter.js?v=2.11.2"></script>
 <script>
 // 料金データ（data/carriers.json）を読み込んでから画面を動かす
 loadCarrierData().then(json => {
   applyCarrierData(json);
   const s = document.createElement("script");
-  s.src = "app.js?v=2.11.1";
+  s.src = "app.js?v=2.11.2";
   document.body.appendChild(s);
   // お客様に見せる料金表（失敗しても診断画面はそのまま動く。失敗したときはボタンが出ないだけ）
   const loadJs = src => new Promise((ok, ng) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => ng(new Error(src)); document.body.appendChild(e); });
-  loadJs("../lib/discounts.js?v=2.11.1")
-    .then(() => loadJs("price-table.js?v=2.11.1"))
+  loadJs("../lib/discounts.js?v=2.11.2")
+    .then(() => loadJs("price-table.js?v=2.11.2"))
     .catch(() => {});
 }).catch(err => {
   const el = document.getElementById("loadError");

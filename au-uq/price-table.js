@@ -156,7 +156,7 @@
 #rt-overlay *{box-sizing:border-box}
 #rt-overlay button{width:auto;font-family:inherit}
 html.rt-lock,html.rt-lock body{overflow:hidden}
-#rt-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;margin-right:8px;font-weight:800;font-size:.95rem;border-radius:10px;border:2px solid #c2410c;background:#fff1e8;color:#9a3412;cursor:pointer;width:auto}
+#rt-open{border-color:#c2410c;background:#fff1e8;color:#9a3412;width:auto}
 .rt-wrap{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
 .rt-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .rt-title{font-size:26px;margin:0;font-weight:800}
@@ -293,6 +293,7 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
   const btn = document.createElement("button");
   btn.type = "button";
   btn.id = "rt-open";
+  btn.className = "hdr-btn";
   btn.textContent = "料金表（au・UQ）";
   btn.addEventListener("click", () => open(btn));
   const link = document.querySelector('header.top a[href="../plans/"]');
