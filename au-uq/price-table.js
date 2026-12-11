@@ -55,12 +55,12 @@
       state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし"].join("　／　");
   }
 
-  // 計算に入れない割引（使う量で付く割引・キャンペーン）を外したプランで計算する
+  // キャンペーン扱いの割引は計算に入れない。使う量で付く割引は段階（行）に分けて計算する（opts.usage）
   function calcPlan(c, p) {
     const byId = id => (c.discounts || []).find(d => d.id === id);
-    const ids = (p.discount_ids || []).filter(id => { const d = byId(id); return d && d.kind !== "usage" && d.kind !== "campaign_like"; });
+    const ids = (p.discount_ids || []).filter(id => { const d = byId(id); return d && d.kind !== "campaign_like"; });
     const plan = Object.assign({}, p, { discount_ids: ids });
-    return window.applyDiscounts(c, plan, { home: state.home, elec: state.elec, lines: state.lines, card: state.card, u18: state.u18 });
+    return window.applyDiscounts(c, plan, { home: state.home, elec: state.elec, lines: state.lines, card: state.card, u18: state.u18, usage: true });
   }
   function conditionOf(c, p, name) {
     const d = (p.discount_ids || []).map(id => (c.discounts || []).find(x => x && x.id === id)).find(x => x && x.name === name);
@@ -69,6 +69,7 @@
 
   function tierLabel(p, t, multi) {
     if (!multi) return "";
+    if (t.label) return t.label;
     const cap = p.data && p.data.cap_gb;
     if (t.upTo != null) return `〜${t.upTo}GB`;
     return cap != null ? `〜${cap}GB` : "データ無制限";
@@ -82,7 +83,8 @@
       const per = periodText(l.months, l.startsAfter);
       const cond = conditionOf(c, p, l.name);
       return `<li class="rt-disc${l.applied ? "" : " rt-off"}"><div class="rt-disc-top"><span class="rt-dn">${prefix ? `<b>${esc(prefix)}</b> ` : ""}${esc(l.name)}</span>` +
-        (l.applied ? `<span class="rt-dy">−${yen(l.yen)}</span>` : `<span class="rt-na">併用不可</span>`) + `</div>` +
+        (l.applied ? `<span class="rt-dy">−${yen(l.yen)}</span>` : `<span class="rt-na">未適用</span>`) + `</div>` +
+        (!l.applied && l.reason ? `<div class="rt-per">${esc(l.reason)}</div>` : "") +
         (per && l.applied ? `<div class="rt-per">${esc(per)}</div>` : "") +
         (cond ? `<div class="rt-cond">${esc(cond)}</div>` : "") + `</li>`;
     }).join("");
@@ -96,7 +98,7 @@
     const out = [];
     (p.discount_ids || []).forEach(id => {
       const d = (c.discounts || []).find(x => x.id === id);
-      if (!d || (d.kind !== "usage" && d.kind !== "campaign_like")) return;
+      if (!d || d.kind !== "campaign_like") return;
       const a = d.amount || {};
       const amt = a.type === "fixed" && a.yen ? `−${yen(a.yen)}` : "";
       let per = periodText(d.duration_months, d.starts_after_months);
@@ -112,6 +114,59 @@
       out.push(`<li><b>${esc(k.name)}</b>${amt ? `　${amt}` : ""}${b.months ? `（${b.months}か月間）` : ""}<span class="rt-cond"> ${esc(k.condition_text || "")}</span></li>`);
     });
     return out.length ? `<div class="rt-others"><div class="rt-others-h">ほかに</div><ul>${out.join("")}</ul></div>` : "";
+  }
+
+  // 「家族みんなに付く」タイプの割引（年齢の条件が any_family_member の age 割引）。ある会社だけ説明・合計を出す
+  function familyDisc(c) {
+    return (c.discounts || []).find(d => d.kind === "age" && (d.conditions || []).some(k => k.type === "age" && k.scope === "any_family_member"));
+  }
+  function familyPlans(c, d) {
+    return (c.plans || []).filter(p => p.status === "active" && (p.discount_ids || []).includes(d.id));
+  }
+  function familyTotalHtml(c, p, r, d) {
+    if (!(state.u18 && state.lines >= 2) || !(p.discount_ids || []).includes(d.id)) return "";
+    const t = r.tiers[r.tiers.length - 1];
+    const n = state.lines;
+    const applied = t.lines.filter(l => l.applied);
+    const limited = applied.filter(l => l.months);
+    const lab = r.tiers.length > 1 ? `${t.label || tierLabel(p, t, true)}の月で計算` : "";
+    const head = `<div class="rt-fh">家族${n}回線（全員このプランで新しく加入した場合）の合計${lab ? `<span class="rt-cond">（${esc(lab)}）</span>` : ""}</div>`;
+    let body;
+    if (limited.length) {
+      const later = Math.max(0, t.base - applied.filter(l => !l.months).reduce((a, l) => a + l.yen, 0));
+      const m = Math.max(...limited.map(l => l.months));
+      body = `<div class="rt-fr"><span>割引中（${m}か月間）</span><b>月${yen(t.after * n)}</b></div>` +
+        `<div class="rt-fr"><span>割引が終わった後</span><b>月${yen(later * n)}</b></div>`;
+    } else body = `<div class="rt-fr"><span>毎月</span><b>月${yen(t.after * n)}</b></div>`;
+    return `<div class="rt-ftotal">${head}${body}</div>`;
+  }
+  function familyBoxHtml(c) {
+    const d = familyDisc(c);
+    if (!d) return "";
+    const ag = (d.conditions || []).find(k => k.type === "age" && k.scope === "any_family_member");
+    const names = familyPlans(c, d).map(p => p.name);
+    if (!names.length) return "";
+    const yenv = (d.amount || {}).yen;
+    const mo = d.duration_months;
+    const age = ag.min != null && ag.max != null ? `${ag.min}〜${ag.max}歳` : ag.max != null ? `${ag.max}歳以下` : `${ag.min}歳以上`;
+    const isNew = (d.conditions || []).some(k => k.type === "new_subscription");
+    const all = c.discounts || [];
+    const ovr = (d.overrides || []).map(id => all.find(x => x.id === id)).filter(Boolean).map(x => x.name);
+    const comb = [];
+    familyPlans(c, d).forEach(p => (p.discount_ids || []).forEach(id => {
+      const x = all.find(y => y.id === id);
+      if (x && (x.kind === "family" || x.kind === "set_home") && !(d.overrides || []).includes(id) && !(d.not_combinable_with || []).includes(id) && !(x.not_combinable_with || []).includes(d.id) && !comb.includes(x.name)) comb.push(x.name);
+    }));
+    const items = [
+      `<b>対象：</b>${age}のお子さまが ${esc(names.join("・"))} に${isNew ? "新しく加入" : "加入"}（乗り換え・新規・プラン変更）`,
+      `<b>お子さまだけでなく、</b>同じ家族セット割グループで<b>${isNew ? "新しく加入したご家族も" : "ご家族も"}</b> 1人 −${yen(yenv)}${mo ? ` × ${mo}か月` : ""}${isNew ? "（以前から使っているご家族は対象外）" : ""}`,
+      mo ? `<b>${mo}か月間の割引が終わると</b>、割引なしの料金に戻ります` : "",
+      ovr.length ? `<b>${esc(ovr.join("・"))}とは重なりません</b>（${esc(d.name)}が優先）` : "",
+      comb.length ? `${esc(comb.join("・"))}とは一緒に使えます` : "",
+    ].filter(Boolean);
+    return `<div class="rt-fbox${state.u18 ? " rt-fbox-on" : ""}"><div class="rt-fbox-h">${esc(d.name)}（家族の場合）${state.u18 ? `<span class="rt-fbox-st">いま反映中</span>` : ""}</div>` +
+      `<ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>` +
+      `<div class="rt-cond">${esc(d.condition_text || "")}</div></div>`;
   }
 
   function cardHtml(c, p, sty) {
@@ -131,7 +186,7 @@
       `<div class="rt-tags"><span class="rt-tag">${esc(dataText(p))}</span>` +
       (call ? `<span class="rt-tag">${esc(call)}</span>` : "") + (el ? `<span class="rt-tag rt-tag-el">${esc(el)}</span>` : "") + `</div>` +
       `<div class="rt-pricebox"><div class="rt-plabel">${discounted ? "あなたの月額（割引後）" : "月額（定価）"}</div>${rows}</div>` +
-      linesHtml(c, p, r) + othersHtml(c, p) + `</article>`;
+      familyTotalHtml(c, p, r, familyDisc(c) || { id: "" }) + linesHtml(c, p, r) + othersHtml(c, p) + `</article>`;
   }
 
   function oldest(list) {
@@ -144,7 +199,7 @@
     const checked = oldest(plans.map(p => p.checked_at));
     return `<section class="rt-sec" data-c="${c.id}" ${state.tab === c.id ? "" : "data-hidden"} style="--c:${sty.color};--w:${sty.weak}">` +
       `<h2 class="rt-sech">${esc(sty.label)}</h2>` +
-      `<div class="rt-grid">${plans.map(p => cardHtml(c, p, sty)).join("")}</div>` +
+      familyBoxHtml(c) + `<div class="rt-grid">${plans.map(p => cardHtml(c, p, sty)).join("")}</div>` +
       `<p class="rt-foot">${esc(sty.label)}　確認日：${esc(dateJa(c.checked_at))}（プランごとの確認日は最も古いもので${esc(dateJa(checked))}）` +
       `　出典：<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_url)}</a></p></section>`;
   }
@@ -198,6 +253,16 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
 .rt-others-h{font-weight:800;font-size:16px;color:#4b5563}
 .rt-others ul{margin:2px 0 0;padding-left:1.1em;font-size:16px}
 .rt-others li{margin-bottom:2px}
+.rt-fbox{margin:0 0 12px;padding:10px 14px;border:2px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-size:18px}
+.rt-fbox-on{border-color:var(--c);background:var(--w);border-width:3px}
+.rt-fbox-h{font-weight:800;font-size:20px;color:var(--c)}
+.rt-fbox-st{margin-left:10px;font-size:16px;background:var(--c);color:#fff;border-radius:8px;padding:1px 10px}
+.rt-fbox ul{margin:4px 0;padding-left:1.2em}
+.rt-fbox li{margin-bottom:2px}
+.rt-ftotal{margin:8px 0 0;padding:6px 10px;border:2px solid var(--l);border-radius:10px;background:#fff}
+.rt-fh{font-weight:800;font-size:17px}
+.rt-fr{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:700}
+.rt-fr b{font-size:22px;color:var(--c);font-variant-numeric:tabular-nums}
 .rt-note{margin:14px 0 4px;font-size:16px;color:#374151;font-weight:700}
 .rt-foot{margin:10px 0 0;font-size:14px;color:#4b5563;word-break:break-all}
 @media (max-width:700px){.rt-title{font-size:22px}.rt-after{font-size:34px}.rt-b{min-width:48px;padding:0 10px}}
