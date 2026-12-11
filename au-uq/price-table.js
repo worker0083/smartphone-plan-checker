@@ -18,7 +18,12 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   const dateJa = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? `${m[1]}年${+m[2]}月${+m[3]}日` : (s || ""); };
 
-  const state = { tab: "au", home: false, elec: false, lines: 1, card: false, u18: false, call: "none", camp: false };
+  const state = { tab: "au", home: false, elec: false, lines: 1, card: false, u18: false, camp: false };
+  // 通話オプションはプランごと（会社id:プランid → オプションid）。再読み込みしても残るよう sessionStorage に保存
+  const CALL_KEY = "rt-calls";
+  let calls = {};
+  try { calls = JSON.parse(sessionStorage.getItem(CALL_KEY)) || {}; } catch (e) { calls = {}; }
+  function setCall(key, id) { calls[key] = id; try { sessionStorage.setItem(CALL_KEY, JSON.stringify(calls)); } catch (e) {} }
 
   // ── 表示用の文言（データから作る） ──
   function dataText(p) {
@@ -53,7 +58,7 @@
     return [state.home ? "自宅のネット：あり" : "自宅のネット：なし", state.elec ? "auでんき：あり" : "auでんき：なし",
       `家族 ${state.lines === 4 ? "4回線以上" : state.lines + "回線"}`, state.card ? "au PAYカード払い：あり" : "au PAYカード払い：なし",
       state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし",
-      "通話：" + ({ none: "なし", short: "短い通話かけ放題", m60: "月60分の通話パック", unl: "24時間かけ放題" }[state.call]), state.camp ? "キャンペーン割引：含める" : "キャンペーン割引：含めない"].join("　／　");
+      state.camp ? "キャンペーン割引：含める" : "キャンペーン割引：含めない"].join("　／　");
   }
 
   // キャンペーン扱いの割引は計算に入れない。使う量で付く割引は段階（行）に分けて計算する（opts.usage）
@@ -74,32 +79,35 @@
     return out;
   }
   function isCampLine(c, name) { return (c.discounts || []).some(d => d.kind === "campaign_like" && d.name === name); }
-  // 通話オプション（データの calls と call_options から選ぶ）。戻り値 { none:true } / { na:true } / { yen, name, included }
+  // 通話オプション（データの calls と call_options から選ぶ。選択はプランごと）。戻り値 { none:true } / { yen, name, included }
   const SHORT = ["5min", "10min", "15min"];
+  const COVER_ORDER = ["5min", "10min", "15min", "60min_month", "unlimited"];
+  const callKey = (c, p) => c.id + ":" + p.id;
+  function planOpts(c, p) {
+    const list = ((p.calls || {}).option_ids || []).map(id => (c.call_options || []).find(o => o.id === id)).filter(Boolean);
+    const rank = o => { const i = COVER_ORDER.indexOf(o.covers); return i < 0 ? 99 : i; };
+    return list.map((o, i) => [o, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
+  }
   function callOpt(c, p) {
-    if (state.call === "none") return { none: true };
-    const inc = (p.calls || {}).included;
-    const opts = ((p.calls || {}).option_ids || []).map(id => (c.call_options || []).find(o => o.id === id)).filter(Boolean);
-    const cheapest = list => list.sort((a, b) => a.yen - b.yen)[0];
-    if (state.call === "short") {
-      if (SHORT.includes(inc) || inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
-      const o = cheapest(opts.filter(x => SHORT.includes(x.covers)));
-      return o ? { yen: o.yen, name: o.name } : { na: true };
-    }
-    if (state.call === "m60") {
-      // 月60分までの通話パック（UQ 通話パック60 など）。オプションが無いプランは選べない
-      const o = cheapest(opts.filter(x => x.covers === "60min_month"));
-      return o ? { yen: o.yen, name: o.name } : { na: true };
-    }
-    if (inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
-    const o = cheapest(opts.filter(x => x.covers === "unlimited"));
-    return o ? { yen: o.yen, name: o.name } : { na: true };
+    const sel = calls[callKey(c, p)];
+    if (!sel || sel === "none") return { none: true };
+    const o = planOpts(c, p).find(x => x.id === sel);
+    return o ? { yen: o.yen, name: o.name, id: o.id } : { none: true };
   }
   function callHtml(c, p) {
     const o = callOpt(c, p);
     if (o.none) return "";
-    if (o.na) return `<div class="rt-noelig">通話：このプランでは選べません</div>`;
-    return `<div class="rt-callopt">${o.included ? `通話：${esc(o.name || "かけ放題")}（込み・0円）` : `＋${esc(o.name)}　${yen(o.yen)}`}</div>`;
+    return `<div class="rt-callopt">＋${esc(o.name)}　${yen(o.yen)}</div>`;
+  }
+  // 料金のすぐ下に出す「通話」ボタンの行
+  function callBtnsHtml(c, p) {
+    const opts = planOpts(c, p), inc = callText(p);
+    const sel = callOpt(c, p).id || "none";
+    const k = callKey(c, p);
+    const btn = (id, label) => `<button type="button" class="rt-b rt-cb" data-k="call" data-v="${esc(k + ":" + id)}" aria-pressed="${sel === id}">${label}</button>`;
+    if (!opts.length && !inc) return "";
+    return `<div class="rt-callrow"><span class="rt-tg-l">通話</span>` + (inc ? `<span class="rt-callinc">${esc(inc)}</span>` : "") +
+      btn("none", "なし") + opts.map(o => btn(o.id, `${esc(o.name)} ＋${yen(o.yen)}`)).join("") + `</div>`;
   }
   function conditionOf(c, p, name) {
     const d = (p.discount_ids || []).map(id => (c.discounts || []).find(x => x && x.id === id)).find(x => x && x.name === name);
@@ -284,7 +292,7 @@
       `<h3 class="rt-name">${esc(p.name)}</h3>` +
       `<div class="rt-tags"><span class="rt-tag">${esc(dataText(p))}</span>` +
       (call ? `<span class="rt-tag">${esc(call)}</span>` : "") + (el ? `<span class="rt-tag rt-tag-el">${esc(el)}</span>` : "") + `</div>` +
-      `<div class="rt-pricebox"><div class="rt-plabel">${discounted ? "あなたの月額（割引後）" : "月額（定価）"}</div>${rows}</div>` +
+      `<div class="rt-pricebox"><div class="rt-plabel">${discounted ? "あなたの月額（割引後）" : "月額（定価）"}</div>${rows}</div>` + callBtnsHtml(c, p) +
       familyTotalHtml(c, p, r) + notEligHtml(c, p) + linesHtml(c, p, r) + callHtml(c, p) + othersHtml(c, p, r) + `</article>`;
   }
 
@@ -364,6 +372,9 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
 .rt-noelig{margin:6px 0 0;font-size:16px;font-weight:700;color:#6b7280}
 .rt-use{color:#15803d}
 .rt-callopt{margin:6px 0 0;font-size:18px;font-weight:700;color:#1d2330;border-top:1px solid #e3e6eb;padding-top:6px}
+.rt-callrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.rt-callinc{background:var(--w);font-weight:800;font-size:18px;border-radius:8px;padding:2px 10px}
+.rt-cb{min-height:48px;min-width:0;max-width:100%;text-align:left;line-height:1.3;padding:4px 12px}
 .rt-fr{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:700}
 .rt-fr b{font-size:22px;color:var(--c);font-variant-numeric:tabular-nums}
 .rt-note{margin:14px 0 4px;font-size:16px;color:#374151;font-weight:700}
@@ -374,6 +385,9 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
  html.rt-lock,html.rt-lock body{overflow:visible}
  body>*:not(#rt-overlay){display:none!important}
  #rt-overlay{position:static;overflow:visible;background:#fff;font-size:12px}
+ .rt-cb[aria-pressed=false]{display:none!important}
+ .rt-cb{border:0;background:none;color:#1d2330;padding:0;min-height:0;font-size:11px}
+ .rt-callrow{margin:0 0 4px;gap:4px}
  .rt-close,.rt-tabs,.rt-toggles,#rt-open{display:none!important}
  .rt-sec[data-hidden]{display:block}
  .rt-wrap{max-width:none;padding:0}
@@ -415,7 +429,6 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
       toggleHtml("家族の回線数", "lines", [[1, "1"], [2, "2"], [3, "3"], [4, "4以上"]]) +
       toggleHtml("au PAYカード払い", "card", [[false, "なし"], [true, "あり"]]) +
       toggleHtml("18歳以下の家族", "u18", [[false, "なし"], [true, "あり"]]) +
-      toggleHtml("通話", "call", [["none", "なし"], ["short", "短い通話かけ放題"], ["m60", "月60分パック"], ["unl", "24時間かけ放題"]]) +
       (campNames().length ? toggleHtml("キャンペーン割引", "camp", [[false, "含めない"], [true, "含める"]], `対象：${campNames().join("・")}`) : "") +
       `</div>` +
       `<p class="rt-summary">お客様の条件：${esc(summaryText())}（1回線あたりの月額・税込）</p>` +
@@ -437,7 +450,8 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
     if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
     if (b.dataset.k) {
       const k = b.dataset.k, v = b.dataset.v;
-      state[k] = k === "lines" ? +v : k === "call" ? v : v === "true";
+      if (k === "call") { const i = v.lastIndexOf(":"); setCall(v.slice(0, i), v.slice(i + 1)); return render(); }
+      state[k] = k === "lines" ? +v : v === "true";
       render();
     }
   });
