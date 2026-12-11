@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-12",
   "tax": "included",
   "stale_days": {
     "warn": 30,
@@ -33,7 +33,7 @@
             "cap_gb": null
           },
           "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2026-12-12",
           "calls": {
             "included": "none",
             "per_30s_yen": 22,
@@ -45,7 +45,11 @@
           "discount_ids": [
             "au_smartvalue",
             "au_family_plus",
-            "au_pay_card"
+            "au_pay_card",
+            "au_low1"
+          ],
+          "notes": [
+            "エンタメ込みの各パック（ALL STAR／DAZN／ドラマ・バラエティ／Netflix（P）／Netflix／with Amazonプライム）とマネ活2もある（料金はパックごとに異なるため未収録）"
           ]
         },
         {
@@ -101,10 +105,11 @@
             "tethering_cap_gb": 60
           },
           "notes": [
-            "200GB超の月は最大5Mbps"
+            "200GB超の月は最大5Mbps",
+            "エンタメ込みの各パック（ALL STAR／DAZN／ドラマ・バラエティ／Netflix（P）／Netflix／with Amazonプライム）とマネ活2もある（料金はパックごとに異なるため未収録）"
           ],
           "source_url": "https://www.au.com/mobile/charge/smartphone/plan/auvaluelink/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2026-12-12",
           "calls": {
             "included": "none",
             "per_30s_yen": 22,
@@ -116,7 +121,8 @@
           "discount_ids": [
             "au_smartvalue",
             "au_family_plus",
-            "au_pay_card"
+            "au_pay_card",
+            "au_low1"
           ]
         },
         {
@@ -164,8 +170,80 @@
           },
           "notes": [
             "3GBまで／20GBまでの2段階制",
-            "2025年12月1日に「U16バリュープラン」からリニューアル"
+            "2025年12月1日に「U16バリュープラン」からリニューアル",
+            "23歳になる月の翌月以降は、3GB以下の月でも上の料金（20GBまでの定額）が適用される"
           ]
+        },
+        {
+          "id": "u12_value",
+          "name": "U12バリュープラン",
+          "status": "active",
+          "price": {
+            "type": "flat",
+            "yen": 1870
+          },
+          "data": {
+            "cap_gb": null
+          },
+          "notes": [
+            "通信速度は送受信最大300kbps（容量の上限なし）",
+            "「コドマモ」「auキッズラボ」が追加料金なしで利用可能",
+            "13歳以降も継続利用できる"
+          ],
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2026-12-12",
+          "calls": {
+            "included": "none",
+            "per_30s_yen": 22,
+            "option_ids": [
+              "au_call5",
+              "au_call_unlimited"
+            ]
+          },
+          "discount_ids": [
+            "au_u12_family",
+            "au_pay_card"
+          ],
+          "eligibility": {
+            "age_min": 5,
+            "age_max": 12,
+            "text": "申込時点で、契約者（利用者登録がある場合は利用者）の年齢が5歳以上12歳以下",
+            "other": "13歳以降も継続して利用できる"
+          }
+        },
+        {
+          "id": "senior_value",
+          "name": "シニアバリュープラン",
+          "status": "active",
+          "price": {
+            "type": "flat",
+            "yen": 4048
+          },
+          "data": {
+            "cap_gb": 5
+          },
+          "notes": [
+            "5分／回以内の国内通話かけ放題つき",
+            "電話きほんパック（V）対象オプションが無料（要申込）",
+            "家族割プラスは回線数カウントのみで割引なし"
+          ],
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2026-12-12",
+          "calls": {
+            "included": "5min",
+            "per_30s_yen": 22,
+            "option_ids": [
+              "au_call_unlimited_senior"
+            ]
+          },
+          "discount_ids": [
+            "au_smartvalue",
+            "au_pay_card"
+          ],
+          "eligibility": {
+            "age_min": 60,
+            "text": "申込時点で、契約者（利用者登録がある場合は利用者）の年齢が60歳以上"
+          }
         },
         {
           "id": "max",
@@ -447,7 +525,8 @@
               "flat20n": 1100,
               "flat7n": 1100,
               "mini": 550,
-              "u18_value": 550
+              "u18_value": 550,
+              "senior_value": 1100
             }
           },
           "unit": "per_line",
@@ -643,7 +722,9 @@
               "max": 110,
               "pitatto": 187,
               "mini": 187,
-              "u18_value": 220
+              "u18_value": 220,
+              "u12_value": 220,
+              "senior_value": 220
             }
           },
           "unit": "per_line",
@@ -758,6 +839,48 @@
           "condition_text": "その月のデータ利用量が3GB以下のとき、月額料金から1,650円を割引（auマネ活プランの料金設計）",
           "source_url": "https://www.au.com/mobile/charge/application-ended/data-unlimited-moneyact/",
           "checked_at": "2026-11-28"
+        },
+        {
+          "id": "au_low1",
+          "name": "1GB以下の月の割引",
+          "kind": "usage",
+          "amount": {
+            "type": "fixed",
+            "yen": 1650
+          },
+          "unit": "per_line",
+          "duration_months": null,
+          "conditions": [
+            {
+              "type": "data_usage_max",
+              "max": 1
+            }
+          ],
+          "condition_text": "その月のデータ利用量（テザリング等を含む）が合計1GB以下のとき自動で適用",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
+          "checked_at": "2026-12-12",
+          "note_for_dev": "使い放題MAX＋ 5G/4G・auバリューリンクプラン（各パック含む）が対象。旧プランの3GB以下割引（au_max_low3）とは条件が異なる（2026-12-12 au公式プラン一覧で確認）"
+        },
+        {
+          "id": "au_u12_family",
+          "name": "U12家族割",
+          "kind": "family",
+          "amount": {
+            "type": "fixed",
+            "yen": 1100
+          },
+          "unit": "per_line",
+          "duration_months": null,
+          "conditions": [
+            {
+              "type": "family_lines",
+              "min": 2
+            }
+          ],
+          "condition_text": "家族が対象プラン（名称に「バリューリンク」「使い放題MAX」「auマネ活」「データMAX」を含むプラン）で、同じ家族割プラス／auスマートバリューグループにいること",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2026-12-12",
+          "note_for_dev": "U12バリュープラン自体は家族割プラス・auスマートバリューの割引対象外（回線数カウントも対象外）。2026-12-12 au公式・提供条件書で確認"
         }
       ],
       "call_options": [
@@ -776,6 +899,14 @@
           "covers": "unlimited",
           "source_url": "https://www.au.com/mobile/charge/application-ended/data-unlimited/",
           "checked_at": "2026-11-28"
+        },
+        {
+          "id": "au_call_unlimited_senior",
+          "name": "通話定額2（シニアバリュープラン向け）",
+          "yen": 1100,
+          "covers": "unlimited",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2026-12-12"
         }
       ],
       "examples": [
@@ -877,6 +1008,34 @@
           "expected_yen": 1078,
           "source_url": "https://newsroom.kddi.com/news/detail/kddi_nr-828_4210.html",
           "checked_at": "2026-11-29"
+        },
+        {
+          "label": "U12バリュープラン：U12家族割＋au PAYカードお支払い割",
+          "plan_id": "u12_value",
+          "inputs": {
+            "data_gb": 1,
+            "family_lines": 2,
+            "with_phone": true,
+            "payment": "au_pay_card",
+            "age": 10
+          },
+          "expected_yen": 550,
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2026-12-12"
+        },
+        {
+          "label": "シニアバリュープラン：auスマートバリュー＋au PAYカードお支払い割",
+          "plan_id": "senior_value",
+          "inputs": {
+            "data_gb": 5,
+            "home_internet": "au_hikari_plus",
+            "with_phone": true,
+            "payment": "au_pay_card",
+            "age": 65
+          },
+          "expected_yen": 2728,
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2026-12-12"
         }
       ],
       "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
