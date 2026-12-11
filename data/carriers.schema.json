@@ -372,7 +372,7 @@
               ],
               "description": "超過時の速度"
             },
-            "tethering_cap_gb": {
+            "max_mbps": {"type": ["number", "null"], "description": "常時の通信速度の上限（U12バリュープランの300kbpsなど。容量の上限が無くても低速のプラン）"}, "tethering_cap_gb": {
               "type": [
                 "number",
                 "null"

@@ -27,6 +27,7 @@
     if (pr.type === "tiered") {
       return (pr.tiers || []).map(t => t.up_to_gb != null ? `〜${t.up_to_gb}GB` : (cap != null ? `〜${cap}GB` : "無制限")).join("／");
     }
+    if (cap == null && p.data && p.data.max_mbps != null) return `最大${p.data.max_mbps < 1 ? Math.round(p.data.max_mbps * 1000) + "kbps" : p.data.max_mbps + "Mbps"}（容量の上限なし）`;
     return cap == null ? "データ無制限" : `データ${cap}GB`;
   }
   function callText(p) {

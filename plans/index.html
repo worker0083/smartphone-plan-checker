@@ -215,7 +215,7 @@ function priceKey(p) {
   return pr.yen == null ? Infinity : pr.yen;
 }
 const capKey = p => p.data.cap_gb == null ? Infinity : p.data.cap_gb;
-const capText = p => p.data.cap_gb == null ? "無制限" : `${num(p.data.cap_gb)}GB`;
+const capText = p => p.data.cap_gb == null ? (p.data.max_mbps != null ? `無制限（最大${p.data.max_mbps < 1 ? Math.round(p.data.max_mbps * 1000) + "kbps" : p.data.max_mbps + "Mbps"}）` : "無制限") : `${num(p.data.cap_gb)}GB`;
 function callIncluded(p) {
   const c = p.calls || {};
   if (!c.included || c.included === "none") return `なし（${c.per_30s_yen != null ? c.per_30s_yen : 22}円/30秒）`;

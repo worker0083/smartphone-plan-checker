@@ -1,6 +1,6 @@
 // 料金診断の画面と計算（料金データは data/carriers.json から data-adapter.js が読み込む）
-const APP_VERSION = "2.11.0";
-const APP_DATE = "2026-12-11";
+const APP_VERSION = "2.11.1";
+const APP_DATE = "2026-12-12";
 document.getElementById("version").textContent = `v${APP_VERSION}（${APP_DATE.replace(/-/g, "/")} 更新・料金データ ${DATA.updated}）`;
 
 // ───── 更新チェック：公開中の version.json と比べて、古ければ「最新版に更新」ボタンを出す ─────
@@ -190,10 +190,11 @@ function bestPlan(c, person, ctx, famCount, oyako) {
   const OY = DATA.uqOyako;
   const nowName = person.from === "uq" && person.now ? (DATA.currentPlans.uq.find(x => x.id === person.now) || {}).name : null;
   for (const p of c.plans) {
-    // 対象年齢のあるプラン：18歳以下（5〜18歳）の人だけ候補にする
+    // 対象年齢のあるプラン：「18歳以下」の人（5〜18歳のだれか）だけ候補にする。
+    // 年齢までは聞いていないので、5〜18歳をすべて含むプランだけ（U12 は13歳以上には合わないため出さない。シニアは出さない）
     if (p.eligibility) {
       const e = p.eligibility;
-      if (!person.u18 || !((e.age_min == null || e.age_min <= 18) && (e.age_max == null || e.age_max >= 5))) continue;
+      if (!person.u18 || !((e.age_min == null || e.age_min <= 5) && (e.age_max == null || e.age_max >= 18))) continue;
     }
     const tier = p.tiers.find(([cap]) => person.gb <= cap);
     if (!tier) continue;
