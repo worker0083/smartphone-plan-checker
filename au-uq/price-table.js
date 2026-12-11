@@ -18,7 +18,7 @@
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
   const dateJa = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? `${m[1]}年${+m[2]}月${+m[3]}日` : (s || ""); };
 
-  const state = { tab: "au", home: false, elec: false, lines: 1, card: false, u18: false };
+  const state = { tab: "au", home: false, elec: false, lines: 1, card: false, u18: false, call: "none", camp: false };
 
   // ── 表示用の文言（データから作る） ──
   function dataText(p) {
@@ -52,15 +52,49 @@
   function summaryText() {
     return [state.home ? "自宅のネット：あり" : "自宅のネット：なし", state.elec ? "auでんき：あり" : "auでんき：なし",
       `家族 ${state.lines === 4 ? "4回線以上" : state.lines + "回線"}`, state.card ? "au PAYカード払い：あり" : "au PAYカード払い：なし",
-      state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし"].join("　／　");
+      state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし",
+      "通話：" + ({ none: "なし", short: "短い通話かけ放題", unl: "24時間かけ放題" }[state.call]), state.camp ? "キャンペーン割引：含める" : "キャンペーン割引：含めない"].join("　／　");
   }
 
   // キャンペーン扱いの割引は計算に入れない。使う量で付く割引は段階（行）に分けて計算する（opts.usage）
   function calcPlan(c, p) {
     const byId = id => (c.discounts || []).find(d => d.id === id);
-    const ids = (p.discount_ids || []).filter(id => { const d = byId(id); return d && d.kind !== "campaign_like"; });
+    const ids = (p.discount_ids || []).filter(id => { const d = byId(id); return d && (d.kind !== "campaign_like" || (state.camp && campEligible(d))); });
     const plan = Object.assign({}, p, { discount_ids: ids });
-    return window.applyDiscounts(c, plan, { home: state.home, elec: state.elec, lines: state.lines, card: state.card, u18: state.u18, usage: true });
+    return window.applyDiscounts(c, plan, { home: state.home, elec: state.elec, lines: state.lines, card: state.card, u18: state.u18, usage: true, campaign: state.camp });
+  }
+  // 条件なし・期間つきのキャンペーン扱い割引（トグルで月額に入れられるもの）
+  function campEligible(d) { return d && d.kind === "campaign_like" && !(d.conditions || []).length && !d.starts_after_months && !!d.duration_months; }
+  function campNames() {
+    const out = [];
+    CARRIERS.forEach(c => (c.plans || []).filter(p => p.status === "active").forEach(p => (p.discount_ids || []).forEach(id => {
+      const d = (c.discounts || []).find(x => x.id === id);
+      if (campEligible(d) && !out.includes(d.name)) out.push(d.name);
+    })));
+    return out;
+  }
+  function isCampLine(c, name) { return (c.discounts || []).some(d => d.kind === "campaign_like" && d.name === name); }
+  // 通話オプション（データの calls と call_options から選ぶ）。戻り値 { none:true } / { na:true } / { yen, name, included }
+  const SHORT = ["5min", "10min", "15min"];
+  function callOpt(c, p) {
+    if (state.call === "none") return { none: true };
+    const inc = (p.calls || {}).included;
+    const opts = ((p.calls || {}).option_ids || []).map(id => (c.call_options || []).find(o => o.id === id)).filter(Boolean);
+    const cheapest = list => list.sort((a, b) => a.yen - b.yen)[0];
+    if (state.call === "short") {
+      if (SHORT.includes(inc) || inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
+      const o = cheapest(opts.filter(x => SHORT.includes(x.covers)));
+      return o ? { yen: o.yen, name: o.name } : { na: true };
+    }
+    if (inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
+    const o = cheapest(opts.filter(x => x.covers === "unlimited"));
+    return o ? { yen: o.yen, name: o.name } : { na: true };
+  }
+  function callHtml(c, p) {
+    const o = callOpt(c, p);
+    if (o.none) return "";
+    if (o.na) return `<div class="rt-noelig">通話：このプランでは選べません</div>`;
+    return `<div class="rt-callopt">${o.included ? `通話：${esc(o.name || "かけ放題")}（込み・0円）` : `＋${esc(o.name)}　${yen(o.yen)}`}</div>`;
   }
   function conditionOf(c, p, name) {
     const d = (p.discount_ids || []).map(id => (c.discounts || []).find(x => x && x.id === id)).find(x => x && x.name === name);
@@ -80,7 +114,8 @@
     const sig = t => JSON.stringify(t.lines.map(l => [l.name, l.yen, l.applied, l.months, l.startsAfter]));
     const same = tiers.every(t => sig(t) === sig(tiers[0]));
     const one = (ls, prefix) => ls.map(l => {
-      const per = periodText(l.months, l.startsAfter);
+      let per = periodText(l.months, l.startsAfter);
+      if (per && isCampLine(c, l.name)) per = `キャンペーン・加入から${per}`;
       const cond = conditionOf(c, p, l.name);
       return `<li class="rt-disc${l.applied ? "" : " rt-off"}"><div class="rt-disc-top"><span class="rt-dn">${prefix ? `<b>${esc(prefix)}</b> ` : ""}${esc(l.name)}</span>` +
         (l.applied ? `<span class="rt-dy">−${yen(l.yen)}</span>` : `<span class="rt-na">未適用</span>`) + `</div>` +
@@ -94,16 +129,19 @@
     return html ? `<ul class="rt-discs">${html}</ul>` : "";
   }
 
-  function othersHtml(c, p) {
+  function othersHtml(c, p, r) {
     const out = [];
     (p.discount_ids || []).forEach(id => {
       const d = (c.discounts || []).find(x => x.id === id);
       if (!d || d.kind !== "campaign_like") return;
+      if (state.camp && campEligible(d)) return;   // 月額に入れているので重ねて書かない
       const a = d.amount || {};
       const amt = a.type === "fixed" && a.yen ? `−${yen(a.yen)}` : "";
       let per = periodText(d.duration_months, d.starts_after_months);
       if (per && d.name.includes(per)) per = "";   // 名前にすでに期間が入っているときは重ねて書かない
-      out.push(`<li><b>${esc(d.name)}</b>${amt ? `　${amt}` : ""}${per ? `（${esc(per)}）` : ""}<span class="rt-cond"> ${esc(d.condition_text || "")}</span></li>`);
+      const lt = r && r.tiers[r.tiers.length - 1];
+      const use = lt && campEligible(d) && d.duration_months && a.type === "fixed" && a.yen ? `　使うと月 ${yen(Math.max(0, lt.after - a.yen))}` : "";
+      out.push(`<li><b>${esc(d.name)}</b>${amt ? `　${amt}` : ""}${per ? `（${esc(per)}）` : ""}${use ? `<b class="rt-use">${use}</b>` : ""}<span class="rt-cond"> ${esc(d.condition_text || "")}</span></li>`);
     });
     const today = new Date().toISOString().slice(0, 10);
     (c.campaigns || []).forEach(k => {
@@ -123,21 +161,76 @@
   function familyPlans(c, d) {
     return (c.plans || []).filter(p => p.status === "active" && (p.discount_ids || []).includes(d.id));
   }
-  function familyTotalHtml(c, p, r, d) {
-    if (!(state.u18 && state.lines >= 2) || !(p.discount_ids || []).includes(d.id)) return "";
+  // 家族割・セット割・支払い割のうち、そのプランに1つも付かない種類（その会社に割引があるものだけ）
+  const KIND_ORDER = ["family", "set_home", "payment"];
+  function missingKinds(c, p) {
+    const all = c.discounts || [];
+    const mine = (p.discount_ids || []).map(id => all.find(x => x.id === id)).filter(Boolean);
+    return KIND_ORDER.map(k => {
+      if (!all.some(d => d.kind === k) || mine.some(d => d.kind === k)) return null;
+      return { kind: k, names: all.filter(d => d.kind === k).map(d => d.name).filter((n, i, a) => a.indexOf(n) === i) };
+    }).filter(Boolean);
+  }
+  function countedInFamily(c, p) {
+    return (c.discounts || []).some(d => d.kind === "family" && (d.condition_text || "").includes(p.name));
+  }
+  function notEligHtml(c, p) {
+    const miss = missingKinds(c, p);
+    if (!miss.length) return "";
+    const names = miss.map(m => m.names.join("・")).filter((n, i, a) => a.indexOf(n) === i).join("・");
+    const cnt = miss.some(m => m.kind === "family") && countedInFamily(c, p);
+    return `<div class="rt-noelig">${esc(names)}の対象外${cnt ? "（家族の回線数には数えられます）" : ""}</div>`;
+  }
+  // キャンペーン扱いで期間のある割引（コミコミおトク割）と、その続きの割引
+  function campaignOf(c, p) {
+    const all = (p.discount_ids || []).map(id => (c.discounts || []).find(x => x.id === id)).filter(Boolean).filter(d => d.kind === "campaign_like");
+    const main = all.find(d => d.duration_months && (d.amount || {}).type === "fixed" && (d.amount || {}).yen);
+    if (!main) return null;
+    const cont = all.find(d => d !== main && d.starts_after_months && d.starts_after_months >= main.duration_months && (d.amount || {}).type === "fixed" && (d.amount || {}).yen);
+    return { main, cont, yen: main.amount.yen };
+  }
+  function firstSentence(s) { return String(s || "").split("。")[0].split("、または")[0].replace(/^[0-9]+か月目以降は、/, ""); }
+  function familyTotalHtml(c, p, r) {
+    if (state.lines < 2) return "";
     const t = r.tiers[r.tiers.length - 1];
     const n = state.lines;
     const applied = t.lines.filter(l => l.applied);
     const limited = applied.filter(l => l.months);
     const lab = r.tiers.length > 1 ? `${t.label || tierLabel(p, t, true)}の月で計算` : "";
     const head = `<div class="rt-fh">家族${n}回線（全員このプランで新しく加入した場合）の合計${lab ? `<span class="rt-cond">（${esc(lab)}）</span>` : ""}</div>`;
-    let body;
+    const ex0 = Math.max(0, callOpt(c, p).yen || 0);
+    const row = (l, v, sub) => `<div class="rt-fr"><span>${esc(l)}</span><b>月${yen((v + ex0) * n)}</b></div>${sub ? `<div class="rt-cond">${esc(sub)}</div>` : ""}`;
+    let body, later = t.after;
     if (limited.length) {
-      const later = Math.max(0, t.base - applied.filter(l => !l.months).reduce((a, l) => a + l.yen, 0));
+      later = Math.max(0, t.base - applied.filter(l => !l.months).reduce((a, l) => a + l.yen, 0));
       const m = Math.max(...limited.map(l => l.months));
-      body = `<div class="rt-fr"><span>割引中（${m}か月間）</span><b>月${yen(t.after * n)}</b></div>` +
-        `<div class="rt-fr"><span>割引が終わった後</span><b>月${yen(later * n)}</b></div>`;
-    } else body = `<div class="rt-fr"><span>毎月</span><b>月${yen(t.after * n)}</b></div>`;
+      body = row(`割引中（${m}か月間）`, t.after) + row("割引が終わった後", later);
+    } else body = row("毎月", t.after);
+    const miss = missingKinds(c, p).find(m => m.kind === "family");
+    if (miss) body += `<div class="rt-cond">${esc(miss.names.join("・"))}は付きません${countedInFamily(c, p) ? "（ほかの家族の回線数には数えられます）" : ""}</div>`;
+    const cp = campaignOf(c, p);
+    if (cp && state.camp) {
+      const d = cp.main, k = d.duration_months;
+      const others = limited.filter(l => l.name !== d.name).map(l => l.name);
+      if (cp.cont) body += row("続きの割引の条件を満たす場合", later - cp.cont.amount.yen, `${firstSentence(cp.cont.condition_text)}：−${yen(cp.cont.amount.yen)}が続く`);
+      if (others.length && (d.condition_text || "").includes("加入当月")) body += `<div class="rt-cond">${esc(others.join("・"))}と${esc(d.name)}（キャンペーン・加入から${k}か月間）はほぼ同じ期間（加入月は${esc(d.name)}のみ）</div>`;
+    } else if (cp) {
+      const d = cp.main, k = d.duration_months;
+      const contSub = cp.cont ? `${firstSentence(cp.cont.condition_text)}：−${yen(cp.cont.amount.yen)}が続く` : "";
+      let ex = `<div class="rt-fh rt-fh2">＋${esc(d.name)}も使う場合（新しく加入した場合・加入から${k}か月間）</div>`;
+      if (limited.length) {
+        const ln = limited.map(l => l.name).join("・");
+        ex += row("両方の期間中", t.after - cp.yen);
+        ex += row("割引がすべて終わった後", later);
+        if (cp.cont) ex += row("続きの割引の条件を満たす場合", later - cp.cont.amount.yen, contSub);
+        if ((d.condition_text || "").includes("加入当月")) ex += `<div class="rt-cond">${esc(ln)}（${Math.max(...limited.map(l => l.months))}か月間）と${esc(d.name)}（${k}か月間）はほぼ同じ期間（加入月は${esc(d.name)}のみ）</div>`;
+      } else {
+        ex += row(`${k}か月間`, t.after - cp.yen);
+        ex += row("終わった後", later);
+        if (cp.cont) ex += row("続きの割引の条件を満たす場合", later - cp.cont.amount.yen, contSub);
+      }
+      body += ex;
+    }
     return `<div class="rt-ftotal">${head}${body}</div>`;
   }
   function familyBoxHtml(c) {
@@ -174,19 +267,20 @@
     const multi = r.tiers.length > 1;
     const discounted = r.tiers.some(t => t.after !== t.base);
     const call = callText(p), el = eligText(p);
+    const co = callOpt(c, p), cy = Math.max(0, co.yen || 0);
     const rows = r.tiers.map(t => {
       const lab = tierLabel(p, t, multi);
       const ch = t.after !== t.base;
       return `<div class="rt-prow">${lab ? `<span class="rt-tl">${esc(lab)}</span>` : ""}` +
-        `<span class="rt-after">${num(t.after)}<small>円</small></span>` +
-        (ch ? `<span class="rt-list">定価 <s>${yen(t.base)}</s></span>` : "") + `</div>`;
+        `<span class="rt-after">${num(t.after + cy)}<small>円</small></span>` +
+        (ch ? `<span class="rt-list">定価 <s>${yen(t.base + cy)}</s></span>` : "") + `</div>`;
     }).join("");
     return `<article class="rt-card" style="--c:${sty.color};--w:${sty.weak};--l:${sty.line}">` +
       `<h3 class="rt-name">${esc(p.name)}</h3>` +
       `<div class="rt-tags"><span class="rt-tag">${esc(dataText(p))}</span>` +
       (call ? `<span class="rt-tag">${esc(call)}</span>` : "") + (el ? `<span class="rt-tag rt-tag-el">${esc(el)}</span>` : "") + `</div>` +
       `<div class="rt-pricebox"><div class="rt-plabel">${discounted ? "あなたの月額（割引後）" : "月額（定価）"}</div>${rows}</div>` +
-      familyTotalHtml(c, p, r, familyDisc(c) || { id: "" }) + linesHtml(c, p, r) + othersHtml(c, p) + `</article>`;
+      familyTotalHtml(c, p, r) + notEligHtml(c, p) + linesHtml(c, p, r) + callHtml(c, p) + othersHtml(c, p, r) + `</article>`;
   }
 
   function oldest(list) {
@@ -261,6 +355,10 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
 .rt-fbox li{margin-bottom:2px}
 .rt-ftotal{margin:8px 0 0;padding:6px 10px;border:2px solid var(--l);border-radius:10px;background:#fff}
 .rt-fh{font-weight:800;font-size:17px}
+.rt-fh2{margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1}
+.rt-noelig{margin:6px 0 0;font-size:16px;font-weight:700;color:#6b7280}
+.rt-use{color:#15803d}
+.rt-callopt{margin:6px 0 0;font-size:18px;font-weight:700;color:#1d2330;border-top:1px solid #e3e6eb;padding-top:6px}
 .rt-fr{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:700}
 .rt-fr b{font-size:22px;color:var(--c);font-variant-numeric:tabular-nums}
 .rt-note{margin:14px 0 4px;font-size:16px;color:#374151;font-weight:700}
@@ -295,8 +393,8 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
   ov.setAttribute("aria-label", "料金表（au・UQ）");
   document.body.appendChild(ov);
 
-  function toggleHtml(label, key, opts) {
-    return `<div class="rt-tg"><span class="rt-tg-l">${label}</span><span class="rt-btns">` +
+  function toggleHtml(label, key, opts, small) {
+    return `<div class="rt-tg"><span class="rt-tg-l">${label}</span>${small ? `<span class="rt-cond">${esc(small)}</span>` : ""}<span class="rt-btns">` +
       opts.map(o => `<button type="button" class="rt-b" data-k="${key}" data-v="${o[0]}" aria-pressed="${String(state[key]) === String(o[0])}">${o[1]}</button>`).join("") +
       `</span></div>`;
   }
@@ -312,6 +410,8 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
       toggleHtml("家族の回線数", "lines", [[1, "1"], [2, "2"], [3, "3"], [4, "4以上"]]) +
       toggleHtml("au PAYカード払い", "card", [[false, "なし"], [true, "あり"]]) +
       toggleHtml("18歳以下の家族", "u18", [[false, "なし"], [true, "あり"]]) +
+      toggleHtml("通話", "call", [["none", "なし"], ["short", "短い通話かけ放題"], ["unl", "24時間かけ放題"]]) +
+      (campNames().length ? toggleHtml("キャンペーン割引", "camp", [[false, "含めない"], [true, "含める"]], `対象：${campNames().join("・")}`) : "") +
       `</div>` +
       `<p class="rt-summary">お客様の条件：${esc(summaryText())}（1回線あたりの月額・税込）</p>` +
       CARRIERS.map(sectionHtml).join("") +
@@ -332,7 +432,7 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
     if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
     if (b.dataset.k) {
       const k = b.dataset.k, v = b.dataset.v;
-      state[k] = k === "lines" ? +v : v === "true";
+      state[k] = k === "lines" ? +v : k === "call" ? v : v === "true";
       render();
     }
   });
