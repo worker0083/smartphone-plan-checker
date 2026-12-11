@@ -183,7 +183,8 @@
             "yen": 1870
           },
           "data": {
-            "cap_gb": null
+            "cap_gb": null,
+            "max_mbps": 0.3
           },
           "notes": [
             "通信速度は送受信最大300kbps（容量の上限なし）",
@@ -2474,7 +2475,8 @@
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 0.5,
-            "rollover": false
+            "rollover": false,
+            "max_mbps": 3
           },
           "discount_ids": [],
           "ended_on": "2025-06-04",
