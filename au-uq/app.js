@@ -1,6 +1,6 @@
 // 料金診断の画面と計算（料金データは data/carriers.json から data-adapter.js が読み込む）
-const APP_VERSION = "2.10.3";
-const APP_DATE = "2026-11-29";
+const APP_VERSION = "2.11.0";
+const APP_DATE = "2026-12-11";
 document.getElementById("version").textContent = `v${APP_VERSION}（${APP_DATE.replace(/-/g, "/")} 更新・料金データ ${DATA.updated}）`;
 
 // ───── 更新チェック：公開中の version.json と比べて、古ければ「最新版に更新」ボタンを出す ─────

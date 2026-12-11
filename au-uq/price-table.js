@@ -1,0 +1,300 @@
+// お客様に見せる料金表（au・UQ mobile）
+// 料金の数字はここに書かない。すべて window.DATA.carrierData（= data/carriers.json）から出す。
+// 割引の計算は共通ファイル lib/discounts.js の window.applyDiscounts を使う（料金プラン一覧と同じルール）。
+// 読み込みに失敗したとき（lib がない・データがない）は、ボタンを作らないだけで診断画面は普通に動く。
+(function () {
+  "use strict";
+  const D = window.DATA;
+  if (!D || !D.carrierData || typeof window.applyDiscounts !== "function") return;
+  const CARRIERS = ["au", "uq"].map(id => (D.carrierData.carriers || []).find(c => c.id === id)).filter(Boolean);
+  if (!CARRIERS.length) return;
+
+  const STYLE = {
+    au: { label: "au", color: "#c2410c", weak: "#fff1e8", line: "#f4a574" },
+    uq: { label: "UQ mobile", color: "#1d4ed8", weak: "#e8f0ff", line: "#8fb0f5" },
+  };
+  const num = n => Number(n).toLocaleString("ja-JP");
+  const yen = n => `${num(n)}円`;
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const dateJa = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ""); return m ? `${m[1]}年${+m[2]}月${+m[3]}日` : (s || ""); };
+
+  const state = { tab: "au", home: false, elec: false, lines: 1, card: false, u18: false };
+
+  // ── 表示用の文言（データから作る） ──
+  function dataText(p) {
+    const cap = p.data && p.data.cap_gb;
+    const pr = p.price || {};
+    if (pr.type === "tiered") {
+      return (pr.tiers || []).map(t => t.up_to_gb != null ? `〜${t.up_to_gb}GB` : (cap != null ? `〜${cap}GB` : "無制限")).join("／");
+    }
+    return cap == null ? "データ無制限" : `データ${cap}GB`;
+  }
+  function callText(p) {
+    const inc = (p.calls || {}).included;
+    if (inc === "5min" || inc === "10min") return `${parseInt(inc, 10)}分かけ放題込み`;
+    if (inc === "unlimited") return "かけ放題込み";
+    return "";
+  }
+  function eligText(p) {
+    const e = p.eligibility;
+    if (!e) return "";
+    if (e.age_min != null && e.age_max != null) return `${e.age_min}〜${e.age_max}歳向け`;
+    if (e.age_min != null) return `${e.age_min}歳以上向け`;
+    if (e.age_max != null) return `${e.age_max}歳以下向け`;
+    return e.text ? "対象の方向け" : "";
+  }
+  function periodText(months, startsAfter) {
+    if (months) return `${months}か月間`;
+    if (startsAfter) return `${startsAfter + 1}か月目以降`;
+    return "";
+  }
+  function summaryText() {
+    return [state.home ? "自宅のネット：あり" : "自宅のネット：なし", state.elec ? "auでんき：あり" : "auでんき：なし",
+      `家族 ${state.lines === 4 ? "4回線以上" : state.lines + "回線"}`, state.card ? "au PAYカード払い：あり" : "au PAYカード払い：なし",
+      state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし"].join("　／　");
+  }
+
+  // 計算に入れない割引（使う量で付く割引・キャンペーン）を外したプランで計算する
+  function calcPlan(c, p) {
+    const byId = id => (c.discounts || []).find(d => d.id === id);
+    const ids = (p.discount_ids || []).filter(id => { const d = byId(id); return d && d.kind !== "usage" && d.kind !== "campaign_like"; });
+    const plan = Object.assign({}, p, { discount_ids: ids });
+    return window.applyDiscounts(c, plan, { home: state.home, elec: state.elec, lines: state.lines, card: state.card, u18: state.u18 });
+  }
+  function conditionOf(c, p, name) {
+    const d = (p.discount_ids || []).map(id => (c.discounts || []).find(x => x && x.id === id)).find(x => x && x.name === name);
+    return d ? d.condition_text || "" : "";
+  }
+
+  function tierLabel(p, t, multi) {
+    if (!multi) return "";
+    const cap = p.data && p.data.cap_gb;
+    if (t.upTo != null) return `〜${t.upTo}GB`;
+    return cap != null ? `〜${cap}GB` : "データ無制限";
+  }
+
+  function linesHtml(c, p, r) {
+    const tiers = r.tiers;
+    const sig = t => JSON.stringify(t.lines.map(l => [l.name, l.yen, l.applied, l.months, l.startsAfter]));
+    const same = tiers.every(t => sig(t) === sig(tiers[0]));
+    const one = (ls, prefix) => ls.map(l => {
+      const per = periodText(l.months, l.startsAfter);
+      const cond = conditionOf(c, p, l.name);
+      return `<li class="rt-disc${l.applied ? "" : " rt-off"}"><div class="rt-disc-top"><span class="rt-dn">${prefix ? `<b>${esc(prefix)}</b> ` : ""}${esc(l.name)}</span>` +
+        (l.applied ? `<span class="rt-dy">−${yen(l.yen)}</span>` : `<span class="rt-na">併用不可</span>`) + `</div>` +
+        (per && l.applied ? `<div class="rt-per">${esc(per)}</div>` : "") +
+        (cond ? `<div class="rt-cond">${esc(cond)}</div>` : "") + `</li>`;
+    }).join("");
+    let html = "";
+    if (same) html = one(tiers[0].lines, "");
+    else tiers.forEach(t => { if (t.lines.length) html += one(t.lines, tierLabel(p, t, true)); });
+    return html ? `<ul class="rt-discs">${html}</ul>` : "";
+  }
+
+  function othersHtml(c, p) {
+    const out = [];
+    (p.discount_ids || []).forEach(id => {
+      const d = (c.discounts || []).find(x => x.id === id);
+      if (!d || (d.kind !== "usage" && d.kind !== "campaign_like")) return;
+      const a = d.amount || {};
+      const amt = a.type === "fixed" && a.yen ? `−${yen(a.yen)}` : "";
+      let per = periodText(d.duration_months, d.starts_after_months);
+      if (per && d.name.includes(per)) per = "";   // 名前にすでに期間が入っているときは重ねて書かない
+      out.push(`<li><b>${esc(d.name)}</b>${amt ? `　${amt}` : ""}${per ? `（${esc(per)}）` : ""}<span class="rt-cond"> ${esc(d.condition_text || "")}</span></li>`);
+    });
+    const today = new Date().toISOString().slice(0, 10);
+    (c.campaigns || []).forEach(k => {
+      if (!(k.plan_ids || []).includes(p.id)) return;
+      if (k.apply_by && k.apply_by < today) return;
+      const b = k.benefit || {};
+      const amt = b.type === "monthly_discount" && b.yen ? `−${yen(b.yen)}` : "";
+      out.push(`<li><b>${esc(k.name)}</b>${amt ? `　${amt}` : ""}${b.months ? `（${b.months}か月間）` : ""}<span class="rt-cond"> ${esc(k.condition_text || "")}</span></li>`);
+    });
+    return out.length ? `<div class="rt-others"><div class="rt-others-h">ほかに</div><ul>${out.join("")}</ul></div>` : "";
+  }
+
+  function cardHtml(c, p, sty) {
+    const r = calcPlan(c, p);
+    const multi = r.tiers.length > 1;
+    const discounted = r.tiers.some(t => t.after !== t.base);
+    const call = callText(p), el = eligText(p);
+    const rows = r.tiers.map(t => {
+      const lab = tierLabel(p, t, multi);
+      const ch = t.after !== t.base;
+      return `<div class="rt-prow">${lab ? `<span class="rt-tl">${esc(lab)}</span>` : ""}` +
+        `<span class="rt-after">${num(t.after)}<small>円</small></span>` +
+        (ch ? `<span class="rt-list">定価 <s>${yen(t.base)}</s></span>` : "") + `</div>`;
+    }).join("");
+    return `<article class="rt-card" style="--c:${sty.color};--w:${sty.weak};--l:${sty.line}">` +
+      `<h3 class="rt-name">${esc(p.name)}</h3>` +
+      `<div class="rt-tags"><span class="rt-tag">${esc(dataText(p))}</span>` +
+      (call ? `<span class="rt-tag">${esc(call)}</span>` : "") + (el ? `<span class="rt-tag rt-tag-el">${esc(el)}</span>` : "") + `</div>` +
+      `<div class="rt-pricebox"><div class="rt-plabel">${discounted ? "あなたの月額（割引後）" : "月額（定価）"}</div>${rows}</div>` +
+      linesHtml(c, p, r) + othersHtml(c, p) + `</article>`;
+  }
+
+  function oldest(list) {
+    const ds = list.filter(Boolean).sort();
+    return ds[0] || "";
+  }
+  function sectionHtml(c) {
+    const sty = STYLE[c.id];
+    const plans = (c.plans || []).filter(p => p.status === "active");
+    const checked = oldest(plans.map(p => p.checked_at));
+    return `<section class="rt-sec" data-c="${c.id}" ${state.tab === c.id ? "" : "data-hidden"} style="--c:${sty.color};--w:${sty.weak}">` +
+      `<h2 class="rt-sech">${esc(sty.label)}</h2>` +
+      `<div class="rt-grid">${plans.map(p => cardHtml(c, p, sty)).join("")}</div>` +
+      `<p class="rt-foot">${esc(sty.label)}　確認日：${esc(dateJa(c.checked_at))}（プランごとの確認日は最も古いもので${esc(dateJa(checked))}）` +
+      `　出典：<a href="${esc(c.source_url)}" target="_blank" rel="noopener">${esc(c.source_url)}</a></p></section>`;
+  }
+
+  // ── 画面 ──
+  const css = `
+#rt-overlay{position:fixed;inset:0;z-index:2000;background:#fffdfa;color:#1d2330;overflow:auto;-webkit-overflow-scrolling:touch;font-size:18px;line-height:1.5;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#rt-overlay[hidden]{display:none}
+#rt-overlay *{box-sizing:border-box}
+#rt-overlay button{width:auto;font-family:inherit}
+html.rt-lock,html.rt-lock body{overflow:hidden}
+#rt-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;margin-right:8px;font-weight:800;font-size:.95rem;border-radius:10px;border:2px solid #c2410c;background:#fff1e8;color:#9a3412;cursor:pointer;width:auto}
+.rt-wrap{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
+.rt-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rt-title{font-size:26px;margin:0;font-weight:800}
+.rt-close{min-height:48px;padding:0 20px;font-size:18px;font-weight:800;border-radius:12px;border:2px solid #6b7280;background:#fff;color:#1d2330;cursor:pointer}
+.rt-tabs{display:flex;gap:10px;margin:12px 0}
+.rt-tab{flex:1;min-height:56px;font-size:22px;font-weight:800;border-radius:12px;border:3px solid var(--c);background:#fff;color:var(--c);cursor:pointer}
+.rt-tab[aria-selected=true]{background:var(--c);color:#fff}
+.rt-toggles{display:flex;flex-wrap:wrap;gap:8px 20px;padding:12px;border:2px solid #e3e6eb;border-radius:14px;background:#fff}
+.rt-tg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rt-tg-l{font-weight:800;font-size:18px;margin-right:2px}
+.rt-btns{display:inline-flex;gap:6px}
+.rt-b{min-height:52px;min-width:56px;padding:0 14px;font-size:18px;font-weight:700;border-radius:10px;border:2px solid #9ca3af;background:#fff;color:#374151;cursor:pointer}
+.rt-b[aria-pressed=true]{background:#1d2330;border-color:#1d2330;color:#fff}
+.rt-summary{margin:10px 0 4px;font-size:18px;font-weight:700;color:#374151}
+.rt-sec[data-hidden]{display:none}
+.rt-sech{font-size:30px;font-weight:800;margin:14px 0 10px;color:var(--c);border-bottom:4px solid var(--c);padding-bottom:4px}
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.rt-card{border:3px solid var(--l);border-top:8px solid var(--c);border-radius:14px;background:#fff;padding:14px 16px;break-inside:avoid;page-break-inside:avoid;min-width:0}
+.rt-name{font-size:24px;margin:0 0 6px;font-weight:800;color:var(--c);line-height:1.3}
+.rt-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.rt-tag{background:var(--w);color:#1d2330;font-weight:700;font-size:18px;border-radius:8px;padding:2px 10px}
+.rt-tag-el{background:#fef3c7}
+.rt-pricebox{background:var(--w);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+.rt-plabel{font-size:18px;font-weight:700;color:#374151}
+.rt-prow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:2px 0}
+.rt-tl{font-size:18px;font-weight:700;min-width:5.5em}
+.rt-after{font-size:40px;font-weight:800;color:var(--c);line-height:1.2;font-variant-numeric:tabular-nums}
+.rt-after small{font-size:20px;font-weight:700;margin-left:2px}
+.rt-list{font-size:18px;color:#4b5563}
+.rt-discs{list-style:none;margin:6px 0 0;padding:0}
+.rt-disc{border-top:1px solid #e3e6eb;padding:6px 0}
+.rt-disc-top{display:flex;justify-content:space-between;gap:8px;font-size:18px;font-weight:700}
+.rt-dy{color:#15803d;white-space:nowrap}
+.rt-na{color:#6b7280;white-space:nowrap;border:1px solid #9ca3af;border-radius:6px;padding:0 8px;font-size:16px}
+.rt-off .rt-dn{color:#6b7280;text-decoration:line-through}
+.rt-per{font-size:16px;font-weight:700;color:#92400e}
+.rt-cond{font-size:16px;color:#4b5563;font-weight:400}
+.rt-others{margin-top:8px;border-top:2px dashed #cbd5e1;padding-top:6px}
+.rt-others-h{font-weight:800;font-size:16px;color:#4b5563}
+.rt-others ul{margin:2px 0 0;padding-left:1.1em;font-size:16px}
+.rt-others li{margin-bottom:2px}
+.rt-note{margin:14px 0 4px;font-size:16px;color:#374151;font-weight:700}
+.rt-foot{margin:10px 0 0;font-size:14px;color:#4b5563;word-break:break-all}
+@media (max-width:700px){.rt-title{font-size:22px}.rt-after{font-size:34px}.rt-b{min-width:48px;padding:0 10px}}
+@media print{
+ @page{size:A4;margin:10mm}
+ html.rt-lock,html.rt-lock body{overflow:visible}
+ body>*:not(#rt-overlay){display:none!important}
+ #rt-overlay{position:static;overflow:visible;background:#fff;font-size:12px}
+ .rt-close,.rt-tabs,.rt-toggles,#rt-open{display:none!important}
+ .rt-sec[data-hidden]{display:block}
+ .rt-wrap{max-width:none;padding:0}
+ .rt-title{font-size:18px}.rt-sech{font-size:18px;margin:8px 0 6px}
+ .rt-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+ .rt-card{border-width:2px;border-top-width:5px;padding:6px 8px}
+ .rt-name{font-size:14px}.rt-tag{font-size:11px}.rt-plabel,.rt-tl,.rt-list,.rt-disc-top{font-size:11px}
+ .rt-after{font-size:20px}.rt-after small{font-size:12px}.rt-cond,.rt-per,.rt-others ul,.rt-others-h,.rt-note{font-size:9px}
+ .rt-foot{font-size:9px}
+ .rt-sec{break-after:page;page-break-after:always}.rt-sec:last-of-type{break-after:auto;page-break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}`;
+  const st = document.createElement("style");
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  const ov = document.createElement("div");
+  ov.id = "rt-overlay";
+  ov.hidden = true;
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.setAttribute("aria-label", "料金表（au・UQ）");
+  document.body.appendChild(ov);
+
+  function toggleHtml(label, key, opts) {
+    return `<div class="rt-tg"><span class="rt-tg-l">${label}</span><span class="rt-btns">` +
+      opts.map(o => `<button type="button" class="rt-b" data-k="${key}" data-v="${o[0]}" aria-pressed="${String(state[key]) === String(o[0])}">${o[1]}</button>`).join("") +
+      `</span></div>`;
+  }
+  function render() {
+    const keep = ov.scrollTop;
+    const focusKey = document.activeElement && ov.contains(document.activeElement) ? document.activeElement.getAttribute("data-k") + "|" + document.activeElement.getAttribute("data-v") + "|" + (document.activeElement.getAttribute("data-tab") || "") : "";
+    ov.innerHTML = `<div class="rt-wrap">` +
+      `<div class="rt-top"><h1 class="rt-title">料金表（au・UQ mobile）</h1><button type="button" class="rt-close" id="rt-close">閉じる ✕</button></div>` +
+      `<div class="rt-tabs" role="tablist">` + CARRIERS.map(c => `<button type="button" role="tab" class="rt-tab" data-tab="${c.id}" aria-selected="${state.tab === c.id}" style="--c:${STYLE[c.id].color}">${esc(STYLE[c.id].label)}</button>`).join("") + `</div>` +
+      `<div class="rt-toggles">` +
+      toggleHtml("自宅のネット", "home", [[false, "なし"], [true, "あり"]]) +
+      toggleHtml("でんき（auでんき）", "elec", [[false, "なし"], [true, "あり"]]) +
+      toggleHtml("家族の回線数", "lines", [[1, "1"], [2, "2"], [3, "3"], [4, "4以上"]]) +
+      toggleHtml("au PAYカード払い", "card", [[false, "なし"], [true, "あり"]]) +
+      toggleHtml("18歳以下の家族", "u18", [[false, "なし"], [true, "あり"]]) +
+      `</div>` +
+      `<p class="rt-summary">お客様の条件：${esc(summaryText())}（1回線あたりの月額・税込）</p>` +
+      CARRIERS.map(sectionHtml).join("") +
+      `<p class="rt-note">表示は条件をすべて満たした場合の目安です。割引の条件は公式サイト・店頭でご確認ください。</p>` +
+      `</div>`;
+    ov.scrollTop = keep;
+    if (focusKey) {
+      const [k, v, t] = focusKey.split("|");
+      const el = t ? ov.querySelector(`[data-tab="${t}"]`) : ov.querySelector(`[data-k="${k}"][data-v="${v}"]`);
+      if (el) el.focus({ preventScroll: true });
+    }
+  }
+
+  ov.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "rt-close") return close();
+    if (b.dataset.tab) { state.tab = b.dataset.tab; return render(); }
+    if (b.dataset.k) {
+      const k = b.dataset.k, v = b.dataset.v;
+      state[k] = k === "lines" ? +v : v === "true";
+      render();
+    }
+  });
+
+  let opener = null;
+  function open(btn) {
+    opener = btn;
+    render();
+    ov.hidden = false;
+    document.documentElement.classList.add("rt-lock");
+    ov.scrollTop = 0;
+    const c = ov.querySelector("#rt-close");
+    if (c) c.focus({ preventScroll: true });
+  }
+  function close() {
+    ov.hidden = true;
+    document.documentElement.classList.remove("rt-lock");
+    if (opener) opener.focus({ preventScroll: true });
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) { e.preventDefault(); close(); } });
+
+  // ボタン（料金プラン一覧リンクの隣）
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "rt-open";
+  btn.textContent = "料金表（au・UQ）";
+  btn.addEventListener("click", () => open(btn));
+  const link = document.querySelector('header.top a[href="../plans/"]');
+  if (link && link.parentNode) link.parentNode.insertBefore(btn, link.nextSibling);
+  else { const v = document.querySelector("header.top .ver"); if (v) v.appendChild(btn); else return; }
+})();
