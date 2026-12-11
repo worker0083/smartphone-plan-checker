@@ -53,7 +53,7 @@
     return [state.home ? "自宅のネット：あり" : "自宅のネット：なし", state.elec ? "auでんき：あり" : "auでんき：なし",
       `家族 ${state.lines === 4 ? "4回線以上" : state.lines + "回線"}`, state.card ? "au PAYカード払い：あり" : "au PAYカード払い：なし",
       state.u18 ? "18歳以下の家族：あり" : "18歳以下の家族：なし",
-      "通話：" + ({ none: "なし", short: "短い通話かけ放題", unl: "24時間かけ放題" }[state.call]), state.camp ? "キャンペーン割引：含める" : "キャンペーン割引：含めない"].join("　／　");
+      "通話：" + ({ none: "なし", short: "短い通話かけ放題", m60: "月60分の通話パック", unl: "24時間かけ放題" }[state.call]), state.camp ? "キャンペーン割引：含める" : "キャンペーン割引：含めない"].join("　／　");
   }
 
   // キャンペーン扱いの割引は計算に入れない。使う量で付く割引は段階（行）に分けて計算する（opts.usage）
@@ -84,6 +84,11 @@
     if (state.call === "short") {
       if (SHORT.includes(inc) || inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
       const o = cheapest(opts.filter(x => SHORT.includes(x.covers)));
+      return o ? { yen: o.yen, name: o.name } : { na: true };
+    }
+    if (state.call === "m60") {
+      // 月60分までの通話パック（UQ 通話パック60 など）。オプションが無いプランは選べない
+      const o = cheapest(opts.filter(x => x.covers === "60min_month"));
       return o ? { yen: o.yen, name: o.name } : { na: true };
     }
     if (inc === "unlimited") return { yen: 0, included: true, name: callText(p) };
@@ -410,7 +415,7 @@ html.rt-lock,html.rt-lock body{overflow:hidden}
       toggleHtml("家族の回線数", "lines", [[1, "1"], [2, "2"], [3, "3"], [4, "4以上"]]) +
       toggleHtml("au PAYカード払い", "card", [[false, "なし"], [true, "あり"]]) +
       toggleHtml("18歳以下の家族", "u18", [[false, "なし"], [true, "あり"]]) +
-      toggleHtml("通話", "call", [["none", "なし"], ["short", "短い通話かけ放題"], ["unl", "24時間かけ放題"]]) +
+      toggleHtml("通話", "call", [["none", "なし"], ["short", "短い通話かけ放題"], ["m60", "月60分パック"], ["unl", "24時間かけ放題"]]) +
       (campNames().length ? toggleHtml("キャンペーン割引", "camp", [[false, "含めない"], [true, "含める"]], `対象：${campNames().join("・")}`) : "") +
       `</div>` +
       `<p class="rt-summary">お客様の条件：${esc(summaryText())}（1回線あたりの月額・税込）</p>` +
