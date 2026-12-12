@@ -44,6 +44,7 @@
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：実機で全体が約8%大きい（端末側の倍率）→ 較正に実物の時計（Ultra 49mm等）で合わせる方法と未較正バナーを追加 |
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：依頼により価格表示・価格の出典をすべて削除 |
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：au公式 Apple Watch ページ（au.com/apple-watch/、到達確認済み）へのボタンを追加 |
+| 2026-12-12 | design | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：Ultra の横幅44mmにクラウンガードを含めていなかった（約3mm広い）のを修正 |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
