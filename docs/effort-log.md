@@ -49,6 +49,7 @@
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：アイコンを時計に変更、iPad mini の実測較正値 6.16 px/mm を標準に組み込み（既定端末を mini に） |
 | 2026-12-12 | chore | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較のアイコンをシンプル版3種に作り直し（前回は要素が多すぎた）。Claude側のアイコンに時計以外の該当絵柄なし |
 | 2026-12-12 | design | opus | high | 失敗 | 0 | 軽 | opus上限超過だがメインで小確認を実施（代替せず・要注意）。Safari のホーム画面アイコンを ⌚ にできるか試験 → 不可。Safari 経由は Claude 側の絵柄（時計）のみ。試験ページは削除 |
+| 2026-12-12 | implement | sonnet | high | 成功 | 0 | 普通 | opus上限のため sonnet/high で代替。Apple Watch 比較：おすすめ欄の高さ・余白のずれ、上部バーの折返し、寸法ラベルの接触、不自然な改行などを修正（iPad mini 4サイズ×2テーマで確認） |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
