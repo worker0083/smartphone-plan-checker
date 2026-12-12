@@ -39,6 +39,14 @@
 | 2026-12-12 | implement | sonnet | medium | 成功 | 0 | 普通 | au-uq v2.12.0：トクトク5GB以下・MAX＋1GB以下を行で表示、親子応援割の説明ボックスと家族合計。一覧の結果は変更前と同一 |
 | 2026-12-12 | implement | sonnet | medium | 成功 | 0 | 普通 | au-uq v2.12.1：コミコミの家族合計・対象外表示、通話オプション（au・UQ）、キャンペーン割引を含める切り替え。途中で依頼を追加（手戻りではなく範囲追加） |
 | 2026-12-12 | implement | sonnet | medium | 成功 | 0 | 普通 | au-uq v2.12.3：通話オプションを各プランのカードの料金の下でボタン選択（プランごとに保存）。60分パックはメインで追加済み |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 重 | opus上限のため sonnet/high で代替。Apple Watch 実寸・仕様比較ページを非公開アーティファクトで作成（リポジトリ外）。apple.com 直接確認できず一部値は未確認 |
+| 2026-12-12 | design | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：Ultra の画面を326ppiで計算して大きく描いていた不具合を修正（338ppi／公表面積から算出） |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：実機で全体が約8%大きい（端末側の倍率）→ 較正に実物の時計（Ultra 49mm等）で合わせる方法と未較正バナーを追加 |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：依頼により価格表示・価格の出典をすべて削除 |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：au公式 Apple Watch ページ（au.com/apple-watch/、到達確認済み）へのボタンを追加 |
+| 2026-12-12 | design | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：Ultra の横幅44mmにクラウンガードを含めていなかった（約3mm広い）のを修正 |
+| 2026-12-12 | chore | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較のホーム画面用アイコン（黒・白 1024px）を作成 |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：アイコンを時計に変更、iPad mini の実測較正値 6.16 px/mm を標準に組み込み（既定端末を mini に） |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
