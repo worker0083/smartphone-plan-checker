@@ -47,6 +47,7 @@
 | 2026-12-12 | design | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：Ultra の横幅44mmにクラウンガードを含めていなかった（約3mm広い）のを修正 |
 | 2026-12-12 | chore | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較のホーム画面用アイコン（黒・白 1024px）を作成 |
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：アイコンを時計に変更、iPad mini の実測較正値 6.16 px/mm を標準に組み込み（既定端末を mini に） |
+| 2026-12-12 | chore | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較のアイコンをシンプル版3種に作り直し（前回は要素が多すぎた）。Claude側のアイコンに時計以外の該当絵柄なし |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
