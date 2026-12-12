@@ -42,6 +42,7 @@
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 重 | opus上限のため sonnet/high で代替。Apple Watch 実寸・仕様比較ページを非公開アーティファクトで作成（リポジトリ外）。apple.com 直接確認できず一部値は未確認 |
 | 2026-12-12 | design | sonnet | high | 手戻り | 1 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：Ultra の画面を326ppiで計算して大きく描いていた不具合を修正（338ppi／公表面積から算出） |
 | 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：実機で全体が約8%大きい（端末側の倍率）→ 較正に実物の時計（Ultra 49mm等）で合わせる方法と未較正バナーを追加 |
+| 2026-12-12 | design | sonnet | high | 成功 | 0 | 軽 | opus上限のため sonnet/high で代替。Apple Watch 比較：依頼により価格表示・価格の出典をすべて削除 |
 <!-- effort-log:end -->
 
 ## ルーティング変更の記録
