@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-11-29",
+  "updated_at": "2027-01-01",
   "tax": "included",
   "stale_days": {
     "warn": 30,
@@ -17,7 +17,7 @@
         "contract_yen": 4950,
         "contract_online_yen": 3850,
         "source_url": "https://www.au.com/mobile/information/contract/",
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "note_for_dev": "契約事務手数料は手続き方法で異なる：店頭等は原則4,950円、オンライン（My au／au Online Shop等）は3,850円（2026-11-28 au公式で確認）"
       },
       "plans": [
@@ -33,7 +33,7 @@
             "cap_gb": null
           },
           "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "calls": {
             "included": "none",
             "per_30s_yen": 22,
@@ -45,7 +45,11 @@
           "discount_ids": [
             "au_smartvalue",
             "au_family_plus",
-            "au_pay_card"
+            "au_pay_card",
+            "au_low1"
+          ],
+          "notes": [
+            "エンタメ込みパックはNetflixパック（P）とマネ活2のみ新規受付中（ALL STAR／DAZN／ドラマ・バラエティ／Netflix／with Amazonプライムは2026年12月23日で新規受付終了、既存利用者は継続可。料金はパックごとに異なるため未収録）"
           ]
         },
         {
@@ -101,10 +105,11 @@
             "tethering_cap_gb": 60
           },
           "notes": [
-            "200GB超の月は最大5Mbps"
+            "200GB超の月は最大5Mbps",
+            "エンタメ込みパックはNetflixパック（P）とマネ活2のみ新規受付中（ALL STAR／DAZN／ドラマ・バラエティ／Netflix／with Amazonプライムは2026年12月23日で新規受付終了、既存利用者は継続可。料金はパックごとに異なるため未収録）"
           ],
           "source_url": "https://www.au.com/mobile/charge/smartphone/plan/auvaluelink/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "calls": {
             "included": "none",
             "per_30s_yen": 22,
@@ -116,7 +121,8 @@
           "discount_ids": [
             "au_smartvalue",
             "au_family_plus",
-            "au_pay_card"
+            "au_pay_card",
+            "au_low1"
           ]
         },
         {
@@ -164,8 +170,81 @@
           },
           "notes": [
             "3GBまで／20GBまでの2段階制",
-            "2025年12月1日に「U16バリュープラン」からリニューアル"
+            "2025年12月1日に「U16バリュープラン」からリニューアル",
+            "23歳になる月の翌月以降は、3GB以下の月でも上の料金（20GBまでの定額）が適用される"
           ]
+        },
+        {
+          "id": "u12_value",
+          "name": "U12バリュープラン",
+          "status": "active",
+          "price": {
+            "type": "flat",
+            "yen": 1870
+          },
+          "data": {
+            "cap_gb": null,
+            "max_mbps": 0.3
+          },
+          "notes": [
+            "通信速度は送受信最大300kbps（容量の上限なし）",
+            "「コドマモ」「auキッズラボ」が追加料金なしで利用可能",
+            "13歳以降も継続利用できる"
+          ],
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2026-12-12",
+          "calls": {
+            "included": "none",
+            "per_30s_yen": 22,
+            "option_ids": [
+              "au_call5",
+              "au_call_unlimited"
+            ]
+          },
+          "discount_ids": [
+            "au_u12_family",
+            "au_pay_card"
+          ],
+          "eligibility": {
+            "age_min": 5,
+            "age_max": 12,
+            "text": "申込時点で、契約者（利用者登録がある場合は利用者）の年齢が5歳以上12歳以下",
+            "other": "13歳以降も継続して利用できる"
+          }
+        },
+        {
+          "id": "senior_value",
+          "name": "シニアバリュープラン",
+          "status": "active",
+          "price": {
+            "type": "flat",
+            "yen": 4048
+          },
+          "data": {
+            "cap_gb": 5
+          },
+          "notes": [
+            "5分／回以内の国内通話かけ放題つき",
+            "電話きほんパック（V）対象オプションが無料（要申込）",
+            "家族割プラスは回線数カウントのみで割引なし"
+          ],
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2027-01-01",
+          "calls": {
+            "included": "5min",
+            "per_30s_yen": 22,
+            "option_ids": [
+              "au_call_unlimited_senior"
+            ]
+          },
+          "discount_ids": [
+            "au_smartvalue",
+            "au_pay_card"
+          ],
+          "eligibility": {
+            "age_min": 60,
+            "text": "申込時点で、契約者（利用者登録がある場合は利用者）の年齢が60歳以上"
+          }
         },
         {
           "id": "max",
@@ -447,7 +526,8 @@
               "flat20n": 1100,
               "flat7n": 1100,
               "mini": 550,
-              "u18_value": 550
+              "u18_value": 550,
+              "senior_value": 1100
             }
           },
           "unit": "per_line",
@@ -469,7 +549,7 @@
           ],
           "condition_text": "対象の光回線・ケーブルテレビを「ネット＋電話」で契約（auホームルーター等は対象の料金プランで電話不要）。auでんきだけでは対象外",
           "source_url": "https://www.au.com/mobile/charge/charge-discount/smartvalue/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "au_smartvalue_pitatto",
@@ -502,7 +582,7 @@
           ],
           "condition_text": "対象の光回線を「ネット＋電話」で契約。データ利用が1GB以下の月は割引なし",
           "source_url": "https://www.au.com/mobile/charge/charge-discount/smartvalue/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "au_family_plus",
@@ -627,7 +707,7 @@
           ],
           "condition_text": "家族で au の対象プランを2回線以上（回線数で割引額が変わる）",
           "source_url": "https://www.au.com/mobile/charge/charge-discount/kazoku-wari-plus/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "note_for_dev": "auマネ活プランは家族割プラスの割引対象外（人数カウントのみ対象）のため表に含めない（2026-11-28 au公式FAQで確認）。スマホミニプラン＋ 2回線660円、フラットプラン7プラスN 2回線550円、データMAX 5G 4回線以上2,222円は公式で確定"
         },
         {
@@ -643,7 +723,9 @@
               "max": 110,
               "pitatto": 187,
               "mini": 187,
-              "u18_value": 220
+              "u18_value": 220,
+              "u12_value": 220,
+              "senior_value": 220
             }
           },
           "unit": "per_line",
@@ -658,7 +740,7 @@
           ],
           "condition_text": "毎月の料金を au PAYカードで支払い",
           "source_url": "https://www.au.com/mobile/charge/discount-option/aupay-card-wari/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "not_combinable_with": [
             "au_2year_n"
           ],
@@ -758,6 +840,48 @@
           "condition_text": "その月のデータ利用量が3GB以下のとき、月額料金から1,650円を割引（auマネ活プランの料金設計）",
           "source_url": "https://www.au.com/mobile/charge/application-ended/data-unlimited-moneyact/",
           "checked_at": "2026-11-28"
+        },
+        {
+          "id": "au_low1",
+          "name": "1GB以下の月の割引",
+          "kind": "usage",
+          "amount": {
+            "type": "fixed",
+            "yen": 1650
+          },
+          "unit": "per_line",
+          "duration_months": null,
+          "conditions": [
+            {
+              "type": "data_usage_max",
+              "max": 1
+            }
+          ],
+          "condition_text": "その月のデータ利用量（テザリング等を含む）が合計1GB以下のとき自動で適用",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
+          "checked_at": "2027-01-01",
+          "note_for_dev": "使い放題MAX＋ 5G/4G・auバリューリンクプラン（各パック含む）が対象。旧プランの3GB以下割引（au_max_low3）とは条件が異なる（2026-12-12 au公式プラン一覧で確認）"
+        },
+        {
+          "id": "au_u12_family",
+          "name": "U12家族割",
+          "kind": "family",
+          "amount": {
+            "type": "fixed",
+            "yen": 1100
+          },
+          "unit": "per_line",
+          "duration_months": null,
+          "conditions": [
+            {
+              "type": "family_lines",
+              "min": 2
+            }
+          ],
+          "condition_text": "家族が対象プラン（名称に「バリューリンク」「使い放題MAX」「auマネ活」「データMAX」を含むプラン）で、同じ家族割プラス／auスマートバリューグループにいること",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2027-01-01",
+          "note_for_dev": "U12バリュープラン自体は家族割プラス・auスマートバリューの割引対象外（回線数カウントも対象外）。2026-12-12 au公式・提供条件書で確認"
         }
       ],
       "call_options": [
@@ -767,7 +891,7 @@
           "yen": 880,
           "covers": "5min",
           "source_url": "https://www.au.com/mobile/charge/application-ended/data-unlimited/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "au_call_unlimited",
@@ -775,7 +899,15 @@
           "yen": 1980,
           "covers": "unlimited",
           "source_url": "https://www.au.com/mobile/charge/application-ended/data-unlimited/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
+        },
+        {
+          "id": "au_call_unlimited_senior",
+          "name": "通話定額2（シニアバリュープラン向け）",
+          "yen": 1100,
+          "covers": "unlimited",
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2027-01-01"
         }
       ],
       "examples": [
@@ -805,7 +937,7 @@
           },
           "expected_yen": 5478,
           "source_url": "https://www.au.com/mobile/charge/smartphone/plan/auvaluelink/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "ピタットプラン：家族3人・1GB以下（スマートバリューは付かない）＋au PAYカード",
@@ -877,10 +1009,38 @@
           "expected_yen": 1078,
           "source_url": "https://newsroom.kddi.com/news/detail/kddi_nr-828_4210.html",
           "checked_at": "2026-11-29"
+        },
+        {
+          "label": "U12バリュープラン：U12家族割＋au PAYカードお支払い割",
+          "plan_id": "u12_value",
+          "inputs": {
+            "data_gb": 1,
+            "family_lines": 2,
+            "with_phone": true,
+            "payment": "au_pay_card",
+            "age": 10
+          },
+          "expected_yen": 550,
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/u12value/",
+          "checked_at": "2026-12-12"
+        },
+        {
+          "label": "シニアバリュープラン：auスマートバリュー＋au PAYカードお支払い割",
+          "plan_id": "senior_value",
+          "inputs": {
+            "data_gb": 5,
+            "home_internet": "au_hikari_plus",
+            "with_phone": true,
+            "payment": "au_pay_card",
+            "age": 65
+          },
+          "expected_yen": 2728,
+          "source_url": "https://www.au.com/mobile/charge/smartphone/plan/seniorvalue/",
+          "checked_at": "2027-01-01"
         }
       ],
       "source_url": "https://www.au.com/mobile/charge/smartphone/plan/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01"
     },
     {
       "id": "uq",
@@ -892,7 +1052,7 @@
         "contract_yen": 4950,
         "contract_online_yen": 3850,
         "source_url": "https://www.uqwimax.jp/mobile/support/faq/pages/pg00000343.html",
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "note_for_dev": "契約事務手数料は店舗 4,950円／オンラインショップ 3,850円（2026-11-28 UQ公式FAQで確認）"
       },
       "plans": [
@@ -928,7 +1088,7 @@
             "5GB以下の月は自動で1,100円引き（UQ親子応援割とは重ねられない）"
           ],
           "source_url": "https://www.uqwimax.jp/mobile/plan/tokutoku2/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "komivalue",
@@ -958,7 +1118,7 @@
             "家族セット割・自宅セット割・au PAYカード払い割の対象外"
           ],
           "source_url": "https://www.uqwimax.jp/mobile/plan/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "tokutoku",
@@ -1269,7 +1429,7 @@
           "condition_text": "対象の光回線を「ネット＋電話」で契約（インターネットコース）、または auでんき（でんきコース）。両方あってもどちらか1つ。家族セット割とは併用不可（自宅セット割を優先）",
           "exclusive_group": "uq_set_or_family",
           "source_url": "https://www.uqwimax.jp/mobile/newplan/setwari/jitaku/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_family_set",
@@ -1295,7 +1455,7 @@
           "condition_text": "家族で UQ mobile を2回線以上（コミコミプランバリューも回線数に数える）。自宅セット割とは併用不可",
           "exclusive_group": "uq_set_or_family",
           "source_url": "https://www.uqwimax.jp/mobile/newplan/kazoku/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "note_for_dev": "金額（550円／回線）は公式と一致。条件の「2回線以上」という文言自体は公式ページで明記を確認できなかった（2026-11-28照合）"
         },
         {
@@ -1322,7 +1482,7 @@
           ],
           "condition_text": "毎月の料金を au PAYカードで支払い",
           "source_url": "https://www.uqwimax.jp/mobile/newplan/aupaycard/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_low5",
@@ -1342,7 +1502,7 @@
           ],
           "condition_text": "その月のデータ利用（くりこし分・テザリング等を含む）が5GB以下のとき自動で適用。UQ親子応援割とは重ねられない",
           "source_url": "https://www.uqwimax.jp/mobile/plan/tokutoku2/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_tokutoku_low1",
@@ -1362,7 +1522,7 @@
           ],
           "condition_text": "その月のデータ利用が1GB以下のとき自動で適用",
           "source_url": "https://www.uqwimax.jp/mobile/plan/tokutoku/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_oyako",
@@ -1390,7 +1550,7 @@
             "uq_low5"
           ],
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "note_for_dev": "他のUQプランからのプラン変更による加入も「新たに加入」の対象になる（KDDI公式ニュースリリース 2026-11-18 の注2で確認）"
         },
         {
@@ -1406,7 +1566,7 @@
           "conditions": [],
           "condition_text": "受付期間（2026年6月25日〜・終了日未定）中にコミコミプランバリューに新たに加入すると、加入当月から最大13か月間、月660円引き",
           "source_url": "https://www.uqwimax.jp/mobile/otokuwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_komikomi_otoku_14",
@@ -1442,7 +1602,7 @@
           ],
           "condition_text": "14か月目以降は、au PAY ゴールドカード会員であること、または同カードで利用料金の支払い設定をしていることが条件（2026年11月19日から対象拡大）。判定は毎月月末時点、ゴールドカードのau IDと対象回線のau IDが同一であること。条件を満たさなくなると終了し、再適用はない",
           "source_url": "https://www.uqwimax.jp/mobile/otokuwari/",
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "note_for_dev": "画面への反映は計算の汎用化（ステップ2）で行う前提。それまでは月額に入らない"
         }
       ],
@@ -1453,7 +1613,7 @@
           "yen": 880,
           "covers": "10min",
           "source_url": "https://www.uqwimax.jp/mobile/plan/kurikoshi-5g/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_call_unlimited",
@@ -1461,7 +1621,7 @@
           "yen": 1980,
           "covers": "unlimited",
           "source_url": "https://www.uqwimax.jp/mobile/plan/kurikoshi-5g/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_call60",
@@ -1469,7 +1629,7 @@
           "yen": 660,
           "covers": "60min_month",
           "source_url": "https://www.uqwimax.jp/mobile/plan/kurikoshi-5g/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "id": "uq_komi_unlimited",
@@ -1477,7 +1637,7 @@
           "yen": 1100,
           "covers": "unlimited",
           "source_url": "https://www.uqwimax.jp/mobile/plan/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         }
       ],
       "examples": [
@@ -1492,7 +1652,7 @@
           },
           "expected_yen": 1628,
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "トクトクプラン2：自宅セット割＋au PAYカード・5GB超",
@@ -1505,7 +1665,7 @@
           },
           "expected_yen": 2728,
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "トクトクプラン2：家族セット割＋au PAYカード・5GB超",
@@ -1517,7 +1677,7 @@
           },
           "expected_yen": 3278,
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "トクトクプラン2：UQ親子応援割＋自宅セット割＋au PAYカード（1年目・5GB以下でも同じ）",
@@ -1533,7 +1693,7 @@
           },
           "expected_yen": 1628,
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "トクトクプラン2：UQ親子応援割＋家族セット割＋au PAYカード（1年目）",
@@ -1548,7 +1708,7 @@
           },
           "expected_yen": 2178,
           "source_url": "https://www.uqwimax.jp/mobile/ouenwari/",
-          "checked_at": "2026-11-28"
+          "checked_at": "2027-01-01"
         },
         {
           "label": "ミニミニプラン：自宅セット割＋au PAYカード",
@@ -1591,12 +1751,12 @@
         }
       ],
       "source_url": "https://www.uqwimax.jp/mobile/plan/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01"
     },
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "kakehoudai",
           "name": "かけ放題オプション",
@@ -1607,7 +1767,7 @@
           "yen": 1980
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "free_5min",
           "name": "5分通話無料オプション",
@@ -1618,7 +1778,7 @@
           "yen": 880
         }
       ],
-      "checked_at": "2026-11-29",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
@@ -1634,7 +1794,7 @@
             ],
             "type": "by_lines"
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内の対象音声回線数に応じて割引。1回線は割引なし、2回線で550円、3回線以上で1,100円（各回線ごと）。カウント対象は音声通話可能な料金プラン契約回線（2in1、キッズケータイプラス、キッズケータイプラン、irumo（0.5GB）を除く）。irumo各プランは割引対象外で、3GB以上はカウント対象のみ。本割引が付くのは「ドコモ eximo」のみ",
           "conditions": [
             {
@@ -1655,7 +1815,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内に「ドコモ光」の契約がある場合に永年1,100円割引（別途ドコモ光の料金が必要）。irumo（0.5GB）は対象外",
           "conditions": [
             {
@@ -1681,7 +1841,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内に「home 5G プラン」の契約がある場合に1,100円割引（別途home 5Gプラン月5,280円と端末購入が必要）。同一グループにドコモ光とhome 5Gの両方がある場合はドコモ光セット割が適用される。irumo（0.5GB）は対象外",
           "conditions": [
             {
@@ -1707,7 +1867,7 @@
             "type": "fixed",
             "yen": 187
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "各利用月の末日時点で、利用料金の支払方法をdカード／dカード GOLD U／dカード GOLD／dカード PLATINUM（家族カード含む）に設定していること（一括請求グループは代表回線での設定）。irumo（0.5GB）は対象外",
           "conditions": [
             {
@@ -1770,7 +1930,7 @@
             },
             "type": "by_plan_lines"
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内の対象音声回線数に応じて割引。ドコモMAX／ドコモ ポイ活 MAX／ドコモ ポイ活 20は2回線で550円、3回線以上で1,210円（各回線ごと）。ドコモ mini2は2回線以上で550円。ドコモ miniは割引対象外（回線数のカウント対象のみ）",
           "conditions": [
             {
@@ -1790,7 +1950,7 @@
             "type": "fixed",
             "yen": 1210
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内に「ドコモ光」の契約がある場合に永年1,210円割引（別途ドコモ光の料金が必要）。home 5G セット割とは併用不可",
           "conditions": [
             {
@@ -1816,7 +1976,7 @@
             "type": "fixed",
             "yen": 1210
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内に「home 5G プラン」の契約がある場合に1,210円割引（別途home 5Gプラン月5,280円と端末購入が必要）。ドコモ光セット割とは併用不可",
           "conditions": [
             {
@@ -1842,7 +2002,7 @@
             "type": "fixed",
             "yen": 220
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "各利用月の末日時点で、利用料金の支払方法をdカードに設定していること（一括請求グループは代表回線での設定）。ドコモMAX／ドコモ ポイ活 MAX／ドコモ ポイ活 20／ドコモ mini／ドコモ mini2が対象",
           "conditions": [
             {
@@ -1864,7 +2024,7 @@
             "type": "fixed",
             "yen": 550
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "各利用月の末日時点で、利用料金の支払方法をdカード GOLD U／dカード GOLD／dカード PLATINUM（家族カード含む）に設定していること（一括請求グループは代表回線での設定）。ドコモMAX／ドコモ ポイ活 MAX／ドコモ ポイ活 20／ドコモ mini／ドコモ mini2が対象",
           "conditions": [
             {
@@ -1888,7 +2048,7 @@
             "type": "fixed",
             "yen": 110
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "同一「ファミリー割引」グループ内に「ドコモでんき」の契約がある場合に110円割引（別途ドコモでんきの料金が必要）",
           "conditions": [
             {
@@ -1911,7 +2071,7 @@
             "type": "fixed",
             "yen": 220
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "ドコモの利用継続期間が10年以上で110円、20年以上で220円を割引。ドコモMAX・ドコモ ポイ活 MAXが対象（表示金額は20年以上の場合）",
           "conditions": [
             {
@@ -1932,7 +2092,7 @@
             "type": "fixed",
             "yen": 2728
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "申込時点で満22歳以下のお客さまが「ドコモ MAX」に新規契約（乗り換え含む）・機種変更・契約変更・プラン変更をすると、最大7か月間適用。ボーナスパケット27GBの進呈と月額割引のセットで、同一利用者につき1回線のみ。利用量が1GB以下の月は2,728円引き",
           "conditions": [
             {
@@ -1957,7 +2117,7 @@
             "type": "fixed",
             "yen": 3828
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "申込時点で満22歳以下のお客さまが「ドコモ MAX」に新規契約（乗り換え含む）・機種変更・契約変更・プラン変更をすると、最大7か月間適用。ボーナスパケット27GBの進呈と月額割引のセットで、同一利用者につき1回線のみ。利用量が1GB超〜3GB以下の月は、ボーナスパケットで「〜1GB」の料金段階になる分と月額割引を合わせて3,828円引き",
           "conditions": [
             {
@@ -1985,7 +2145,7 @@
             "type": "fixed",
             "yen": 5478
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "申込時点で満22歳以下のお客さまが「ドコモ MAX」に新規契約（乗り換え含む）・機種変更・契約変更・プラン変更をすると、最大7か月間適用。ボーナスパケット27GBの進呈と月額割引のセットで、同一利用者につき1回線のみ。利用量が3GB超〜30GB以下の月は、ボーナスパケットで料金段階が下がる分と月額割引を合わせて5,478円引き",
           "conditions": [
             {
@@ -2013,7 +2173,7 @@
             "type": "fixed",
             "yen": 550
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "申込時点で満22歳以下のお客さまが「ドコモ MAX」に新規契約（乗り換え含む）・機種変更・契約変更・プラン変更をすると、最大7か月間適用。ボーナスパケット27GBの進呈と月額割引のセットで、同一利用者につき1回線のみ。利用量が30GBを超える月は550円引き",
           "conditions": [
             {
@@ -2035,7 +2195,7 @@
       ],
       "examples": [
         {
-          "expected_yen": 2178,
+          "expected_yen": 2728,
           "inputs": {
             "data_gb": 1,
             "family_lines": 3,
@@ -2044,10 +2204,11 @@
           },
           "label": "eximo ～1GB・全割引適用（みんなドコモ割3回線以上＋ドコモ光セット割＋dカードお支払割）",
           "plan_id": "eximo",
-          "source_url": "https://www.docomo.ne.jp/charge/eximo/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "expected_yen": 3278,
+          "expected_yen": 3828,
           "inputs": {
             "data_gb": 3,
             "family_lines": 3,
@@ -2056,10 +2217,11 @@
           },
           "label": "eximo 1GB～3GB・全割引適用（みんなドコモ割3回線以上＋ドコモ光セット割＋dカードお支払割）",
           "plan_id": "eximo",
-          "source_url": "https://www.docomo.ne.jp/charge/eximo/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "expected_yen": 4928,
+          "expected_yen": 5478,
           "inputs": {
             "data_gb": 10,
             "family_lines": 3,
@@ -2068,10 +2230,11 @@
           },
           "label": "eximo 3GB～無制限・全割引適用（みんなドコモ割3回線以上＋ドコモ光セット割＋dカードお支払割）",
           "plan_id": "eximo",
-          "source_url": "https://www.docomo.ne.jp/charge/eximo/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "expected_yen": 880,
+          "expected_yen": 1210,
           "inputs": {
             "data_gb": 3,
             "family_lines": 1,
@@ -2080,10 +2243,11 @@
           },
           "label": "irumo 3GB・セット割＋dカードお支払割適用後",
           "plan_id": "irumo_3gb",
-          "source_url": "https://irumo.docomo.ne.jp/plan/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "expected_yen": 1540,
+          "expected_yen": 1870,
           "inputs": {
             "data_gb": 6,
             "family_lines": 1,
@@ -2092,10 +2256,11 @@
           },
           "label": "irumo 6GB・セット割＋dカードお支払割適用後",
           "plan_id": "irumo_6gb",
-          "source_url": "https://irumo.docomo.ne.jp/plan/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "expected_yen": 2090,
+          "expected_yen": 2420,
           "inputs": {
             "data_gb": 9,
             "family_lines": 1,
@@ -2104,10 +2269,11 @@
           },
           "label": "irumo 9GB・セット割＋dカードお支払割適用後",
           "plan_id": "irumo_9gb",
-          "source_url": "https://irumo.docomo.ne.jp/plan/"
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
+          "checked_at": "2027-01-01"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 858,
           "inputs": {
             "data_gb": 6,
@@ -2121,7 +2287,7 @@
           "source_url": "https://www.docomo.ne.jp/info/news_release/2026/09/25_00.html"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 2178,
           "inputs": {
             "data_gb": 12,
@@ -2135,7 +2301,7 @@
           "source_url": "https://www.docomo.ne.jp/info/news_release/2026/09/25_00.html"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 880,
           "inputs": {
             "data_gb": 4,
@@ -2148,7 +2314,7 @@
           "source_url": "https://www.docomo.ne.jp/faq/detail?faqId=494643"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 1980,
           "inputs": {
             "data_gb": 10,
@@ -2161,7 +2327,7 @@
           "source_url": "https://www.docomo.ne.jp/faq/detail?faqId=494643"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 0,
           "inputs": {
             "age": 20,
@@ -2176,7 +2342,7 @@
           "source_url": "https://www.docomo.ne.jp/info/news_release/2025/10/28_00.html"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 4928,
           "inputs": {
             "age": 20,
@@ -2191,7 +2357,7 @@
           "source_url": "https://www.docomo.ne.jp/info/news_release/2025/10/28_00.html"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 2398,
           "inputs": {
             "data_gb": 1,
@@ -2206,7 +2372,7 @@
           "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_max.pdf?ver=1774928120"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 3498,
           "inputs": {
             "data_gb": 3,
@@ -2221,7 +2387,7 @@
           "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/docomo_max.pdf?ver=1774928120"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 5148,
           "inputs": {
             "data_gb": 10,
@@ -2237,7 +2403,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_online_yen": 0,
         "contract_yen": 4950,
         "notes": [
@@ -2260,7 +2426,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -2286,20 +2452,20 @@
             "tiers": [
               {
                 "up_to_gb": 1,
-                "yen": 4565
+                "yen": 5115
               },
               {
                 "up_to_gb": 3,
-                "yen": 5665
+                "yen": 6215
               },
               {
                 "up_to_gb": null,
-                "yen": 7315
+                "yen": 7865
               }
             ],
             "type": "tiered"
           },
-          "source_url": "https://www.docomo.ne.jp/charge/eximo/",
+          "source_url": "https://www.docomo.ne.jp/faq/detail?categoryId=12&faqId=482292",
           "status": "ended"
         },
         {
@@ -2311,11 +2477,12 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 0.5,
-            "rollover": false
+            "rollover": false,
+            "max_mbps": 3
           },
           "discount_ids": [],
           "ended_on": "2025-06-04",
@@ -2329,9 +2496,9 @@
           ],
           "price": {
             "type": "flat",
-            "yen": 550
+            "yen": 660
           },
-          "source_url": "https://irumo.docomo.ne.jp/plan/",
+          "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/irumo.pdf",
           "status": "ended"
         },
         {
@@ -2343,7 +2510,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.3,
             "cap_gb": 3,
@@ -2365,9 +2532,9 @@
           ],
           "price": {
             "type": "flat",
-            "yen": 2167
+            "yen": 2497
           },
-          "source_url": "https://irumo.docomo.ne.jp/plan/",
+          "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/irumo.pdf",
           "status": "ended"
         },
         {
@@ -2379,7 +2546,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.3,
             "cap_gb": 6,
@@ -2401,9 +2568,9 @@
           ],
           "price": {
             "type": "flat",
-            "yen": 2827
+            "yen": 3157
           },
-          "source_url": "https://irumo.docomo.ne.jp/plan/",
+          "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/irumo.pdf",
           "status": "ended"
         },
         {
@@ -2415,7 +2582,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.3,
             "cap_gb": 9,
@@ -2437,9 +2604,9 @@
           ],
           "price": {
             "type": "flat",
-            "yen": 3377
+            "yen": 3707
           },
-          "source_url": "https://irumo.docomo.ne.jp/plan/",
+          "source_url": "https://www.docomo.ne.jp/binary/pdf/support/utilization_notice/document/irumo.pdf",
           "status": "ended"
         },
         {
@@ -2451,7 +2618,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -2508,7 +2675,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -2546,7 +2713,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -2591,7 +2758,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 4,
@@ -2629,7 +2796,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 10,
@@ -2667,7 +2834,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 12,
@@ -2711,7 +2878,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "kakehoudai",
           "name": "かけ放題オプション",
@@ -2722,7 +2889,7 @@
           "yen": 1100
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [],
       "examples": [
         {
@@ -2775,7 +2942,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_online_yen": 0,
         "contract_yen": 0,
         "notes": [
@@ -2797,7 +2964,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 120,
@@ -2843,7 +3010,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 110,
@@ -2872,7 +3039,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 120,
@@ -2899,7 +3066,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "junteigaku_option_plus",
           "name": "準定額オプション＋",
@@ -2910,7 +3077,7 @@
           "yen": 880
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "teigaku_option_plus",
           "name": "定額オプション＋",
@@ -2929,7 +3096,7 @@
             "type": "monthly_discount",
             "yen": 858
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "5〜18歳の方が「スマホデビュープラン2」に申し込み、ご家族が対象プラン（ペイトク2・テイガク無制限・ペイトク・メリハリ無制限＋・メリハリ無制限）を契約しているなどの条件を満たすと、申込翌月から6か月間適用。新みんな家族割・PayPayカード割とあわせて月額が0円になるよう割り引く（家族1人につき1回線まで、過去に適用された方は対象外）。3GB以下の月は最大858円引き",
           "conditions": [
             {
@@ -2962,7 +3129,7 @@
             "type": "monthly_discount",
             "yen": 3146
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "5〜18歳の方が「スマホデビュープラン2」に申し込み、ご家族が対象プラン（ペイトク2・テイガク無制限・ペイトク・メリハリ無制限＋・メリハリ無制限）を契約しているなどの条件を満たすと、申込翌月から6か月間適用。新みんな家族割・PayPayカード割とあわせて月額が0円になるよう割り引く（家族1人につき1回線まで、過去に適用された方は対象外）。3GB超〜30GB以下の月は最大3,146円引き",
           "conditions": [
             {
@@ -2989,7 +3156,7 @@
           "starts_on": "2026-11-18"
         }
       ],
-      "checked_at": "2026-11-29",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
@@ -3005,7 +3172,7 @@
             ],
             "type": "by_lines"
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "同一の家族割引グループで当社指定サービスの回線数が2回線以上あること。割引額はメリハリ無制限＋の場合、2回線で660円／回線、3回線以上で1,210円／回線。ミニフィットプラン＋は割引対象外（回線数カウントの対象のみ）。本割引が付くのはメリハリ無制限＋のみ",
           "conditions": [
             {
@@ -3027,7 +3194,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "対象固定通信サービス（SoftBank 光・SoftBank Air等）とセットで加入すること。対象固定通信サービス1回線につき携帯電話回線は最大10回線まで。メリハリ無制限＋／ミニフィットプラン＋とも毎月1,100円割引（永年）。固定通信サービスの月額料金・指定オプション料が別途必要。家族おトク割とは併用不可（割引額が大きい方のみ適用）",
           "conditions": [
             {
@@ -3050,7 +3217,7 @@
             "type": "fixed",
             "yen": 187
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "請求締日時点で、PayPayカードまたはPayPayカード ゴールド（家族カード含む）が利用料金の支払い方法として適用されていること。メリハリ無制限＋の割引額はカード種別を問わず187円。ミニフィットプラン＋は対象データプランに含まれないため適用不可。請求代行サービス利用時は適用されない。本割引が付くのはメリハリ無制限＋のみ",
           "conditions": [
             {
@@ -3073,7 +3240,7 @@
             "type": "fixed",
             "yen": 1650
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "メリハリ無制限＋で、テザリング・データシェアを含めた月間のデータ利用量が2GB以下の月に、定額料から1,650円を割引する",
           "conditions": [
             {
@@ -3134,7 +3301,7 @@
             },
             "type": "by_plan_lines"
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "同一の家族割引グループで当社指定サービスの回線数が2回線以上あること。割引額はプランと回線数で異なり、ペイトク2／テイガク無制限は2回線で660円・3回線以上で1,210円、ミニフィット2／スマホデビュープラン2は2回線で220円・3回線以上で550円（いずれも1回線あたり）",
           "conditions": [
             {
@@ -3154,7 +3321,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "対象固定通信サービス（SoftBank 光・SoftBank Air等）とセットで加入すること。対象固定通信サービス1回線につき携帯電話回線は最大10回線まで。毎月1,100円割引（永年）。固定通信サービスの月額料金・指定オプション料が別途必要。スマホデビュープラン2は対象外",
           "conditions": [
             {
@@ -3177,7 +3344,7 @@
             "type": "fixed",
             "yen": 330
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "請求締日時点で、PayPayカード（家族カード含む）が利用料金の支払い方法として適用されていること。ペイトク2／テイガク無制限／ミニフィット2／スマホデビュープラン2が対象。請求代行サービス利用時は適用されない",
           "conditions": [
             {
@@ -3199,7 +3366,7 @@
             "type": "fixed",
             "yen": 550
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "condition_text": "請求締日時点で、PayPayカード ゴールド（家族カード含む・年会費11,000円）が利用料金の支払い方法として適用されていること。ペイトク2／テイガク無制限／ミニフィット2／スマホデビュープラン2が対象。請求代行サービス利用時は適用されない",
           "conditions": [
             {
@@ -3253,7 +3420,7 @@
           "source_url": "https://www.softbank.jp/mobile/price_plan/data/minifit-plan-plus/"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 5148,
           "inputs": {
             "data_gb": 10,
@@ -3266,7 +3433,7 @@
           "source_url": "https://www.softbank.jp/mobile/set/common/pdf/legal/spguide/price_plan/teigaku-museigen.pdf?nocash=3478"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 7678,
           "inputs": {
             "data_gb": 10,
@@ -3279,7 +3446,7 @@
           "source_url": "https://www.softbank.jp/mobile/set/common/pdf/legal/spguide/price_plan/paytoku2.pdf?nocash=2962"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 3058,
           "inputs": {
             "data_gb": 2,
@@ -3292,7 +3459,7 @@
           "source_url": "https://www.softbank.jp/mobile/set/common/pdf/legal/spguide/price_plan/minifit2.pdf?nocash=7601"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 4158,
           "inputs": {
             "data_gb": 5,
@@ -3305,7 +3472,7 @@
           "source_url": "https://www.softbank.jp/mobile/set/common/pdf/legal/spguide/price_plan/minifit2.pdf?nocash=7601"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 858,
           "inputs": {
             "data_gb": 3,
@@ -3317,7 +3484,7 @@
           "source_url": "https://www.softbank.jp/corp/news/press/sbkk/2026/20261116_02/"
         },
         {
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "expected_yen": 3146,
           "inputs": {
             "data_gb": 30,
@@ -3330,7 +3497,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_online_yen": 3850,
         "contract_yen": 4950,
         "notes": [
@@ -3353,7 +3520,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -3393,7 +3560,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 3,
@@ -3444,7 +3611,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -3480,7 +3647,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -3517,7 +3684,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 5,
@@ -3561,7 +3728,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-29",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 30,
@@ -3607,7 +3774,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "10min",
           "id": "daretodemo_teigaku_plus",
           "name": "だれとでも定額＋",
@@ -3618,7 +3785,7 @@
           "yen": 880
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "super_daretodemo_teigaku_plus",
           "name": "スーパーだれとでも定額＋",
@@ -3630,7 +3797,7 @@
           "yen": 1980
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "super_daretodemo_teigaku_plus_l",
           "name": "スーパーだれとでも定額＋（L）",
@@ -3642,14 +3809,14 @@
           "yen": 1100
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
             "type": "fixed",
             "yen": 1650
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "SoftBank 光（自動更新ありプラン）またはSoftBank Air等の対象固定通信サービスとセット契約すること。固定通信1回線につき携帯最大10回線まで。SoftBank 光（自動更新なしプラン）は対象外",
           "conditions": [
             {
@@ -3678,7 +3845,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "家族割引グループの2回線目以降に適用される。最大9回線まで割引適用",
           "conditions": [
             {
@@ -3705,7 +3872,7 @@
             "type": "fixed",
             "yen": 330
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "請求締日時点で対象プランに加入し、支払方法にPayPayカード（通常カード）を設定し、個人名義契約であること。家族カードも対象。年会費無料",
           "conditions": [
             {
@@ -3731,7 +3898,7 @@
             "type": "fixed",
             "yen": 770
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "支払方法にPayPayカード ゴールドを設定すること。内訳はPayPayカード割（ゴールド）550円＋増額特典（ゴールド）220円。ゴールド年会費11,000円（税込）要。家族カードも対象",
           "conditions": [
             {
@@ -3757,7 +3924,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "対象電力サービスとセット契約すること。シンプル3 Sは対象外（付くのは M/L のみ）。適用開始月から24ヵ月目まで。対象電力1契約につき最大10回線まで指定可",
           "conditions": [
             {
@@ -3788,7 +3955,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "シンプル3 M/Lが対象で自動適用、12ヵ月間。シンプル3 Sは対象外",
           "conditions": [
             {
@@ -3814,7 +3981,7 @@
             "type": "fixed",
             "yen": 1100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "5歳以上18歳以下の使用者（学生）とその家族が対象。シンプル3 M/Lのみ対象、翌月から12ヵ月間。シンプル3 Sは対象外",
           "conditions": [
             {
@@ -3868,7 +4035,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_online_yen": 3850,
         "contract_yen": 4950,
         "note_for_dev": "解約時の契約解除料（シンプル3 S/M 858円・L 1,100円、加入から12ヵ月以内の解約時）は公式ページに記載があるが、スキーマの fees 対象外のため含めていない",
@@ -3891,7 +4058,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.3,
             "cap_gb": 5,
@@ -3926,7 +4093,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 30,
@@ -3962,7 +4129,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 35,
@@ -3996,7 +4163,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "tsuwa_junteigaku",
           "name": "通話準定額",
@@ -4008,7 +4175,7 @@
           "yen": 550
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "tsuwa_teigaku",
           "name": "通話定額",
@@ -4019,7 +4186,7 @@
           "yen": 1650
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "tsuwa_teigaku_for_v",
           "name": "通話定額 for LINEMOベストプランV",
@@ -4030,11 +4197,11 @@
           "yen": 1100
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [],
       "examples": [],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_yen": 3850,
         "note_for_dev": "解約時の契約解除料（ベストプラン990円・ベストプランV 1,100円、加入から12ヵ月以内の解約時）は公式ページに記載があるが、スキーマの fees 対象外のため含めていない",
         "notes": [
@@ -4057,7 +4224,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.3,
             "cap_gb": 10,
@@ -4096,7 +4263,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 1,
             "cap_gb": 30,
@@ -4124,7 +4291,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "povo_call_5min",
           "name": "5分以内通話かけ放題",
@@ -4137,7 +4304,7 @@
           "yen": 550
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "povo_call_unlimited",
           "name": "通話かけ放題",
@@ -4151,10 +4318,10 @@
         }
       ],
       "campaigns": [],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_yen": 0,
         "notes": [
           "契約事務手数料は発生しない。ただし同一名義で5回線契約の場合、累計6回線目以降は税込3,850円/回線の契約事務手数料がかかる（過去1年以内に解約済・当社キャンセルした回線を含む）",
@@ -4177,7 +4344,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 0,
@@ -4205,7 +4372,7 @@
             {
               "billing": "per_purchase",
               "data_gb": null,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "ul_6h",
               "name": "データ使い放題（6時間）",
               "notes": [
@@ -4220,7 +4387,7 @@
             {
               "billing": "per_purchase",
               "data_gb": null,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "ul_24h",
               "name": "データ使い放題（24時間）",
               "notes": [
@@ -4235,7 +4402,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 1,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_1gb_7d",
               "name": "データ追加1GB（7日間）",
               "source_url": "https://povo.jp/topping-list/detail/1G_7d/",
@@ -4246,7 +4413,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 3,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_3gb_30d",
               "name": "データ追加3GB（30日間）",
               "source_url": "https://povo.jp/topping-list/detail/3G_30d/",
@@ -4257,7 +4424,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 5,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_5gb_30d",
               "name": "データ追加5GB（30日間）",
               "source_url": "https://povo.jp/topping-list/detail/5G_30d/",
@@ -4268,7 +4435,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 1,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_1gb_180d",
               "name": "データ追加1GB（180日間）",
               "source_url": "https://povo.jp/topping-list/detail/1G_180d/",
@@ -4279,7 +4446,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 30,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_30gb_30d",
               "name": "データ追加30GB（30日間）",
               "source_url": "https://povo.jp/topping-list/detail/30G_30d/",
@@ -4304,7 +4471,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 90,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_90gb_90d",
               "name": "データ追加90GB（90日間）",
               "source_url": "https://povo.jp/topping-list/detail/90G_90d/",
@@ -4329,7 +4496,7 @@
             {
               "billing": "per_purchase",
               "data_gb": null,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "ul_7d_12tickets",
               "name": "データ使い放題（7日間）12回分",
               "notes": [
@@ -4358,11 +4525,11 @@
             {
               "billing": "per_purchase",
               "data_gb": 60,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_60gb_365d",
               "name": "データ追加60GB（365日間）",
               "notes": [
-                "LP表記は60GB（365日間）13,200円。シミュレーターでは増量中として63GB（365日間）13,200円で掲載されており、名称・容量に表記差がある（増量キャンペーン中の可能性）。Amazonプライム付版16,700円もシミュレーターに掲載"
+                "60GB（365日間）13,200円。Amazonプライム付版16,700円もシミュレーターに掲載（増量キャンペーン終了で通常容量表記に戻ったことを2027-01-01公式シミュレーターで確認）"
               ],
               "source_url": "https://povo.jp/lp/0yen_202507/",
               "validity_days": 365,
@@ -4372,7 +4539,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 180,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_180gb_180d",
               "name": "データ追加180GB（180日間）",
               "source_url": "https://povo.jp/topping-list/detail/180G_180d/",
@@ -4383,11 +4550,11 @@
             {
               "billing": "per_purchase",
               "data_gb": 120,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_120gb_365d",
               "name": "データ追加120GB（365日間）",
               "notes": [
-                "LP表記は120GB 21,600円。シミュレーターでは増量中として125GB（365日間）21,600円で掲載。Amazonプライム付版25,100円も掲載"
+                "120GB（365日間）21,600円。Amazonプライム付版25,100円も掲載（増量キャンペーン終了で通常容量表記に戻ったことを2027-01-01公式シミュレーターで確認）"
               ],
               "source_url": "https://povo.jp/lp/0yen_202507/",
               "validity_days": 365,
@@ -4397,11 +4564,11 @@
             {
               "billing": "per_purchase",
               "data_gb": 360,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_360gb_365d",
               "name": "データ追加360GB（365日間）",
               "notes": [
-                "LP表記は360GB 26,400円。シミュレーターでは増量中として375GB（365日間）26,400円で掲載。Amazonプライム付版29,900円も掲載"
+                "360GB（365日間）26,400円。Amazonプライム付版29,900円も掲載（増量キャンペーン終了で通常容量表記に戻ったことを2027-01-01公式シミュレーターで確認）"
               ],
               "source_url": "https://povo.jp/lp/0yen_202507/",
               "validity_days": 365,
@@ -4411,7 +4578,7 @@
             {
               "billing": "per_purchase",
               "data_gb": 1351.68,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "data_1320gb_365d",
               "name": "データ追加1.32TB（365日間）",
               "notes": [
@@ -4425,7 +4592,7 @@
             {
               "billing": "subscription",
               "data_gb": 0.5,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "sub_0_5gb",
               "name": "データ追加0.5GB",
               "notes": [
@@ -4439,7 +4606,7 @@
             {
               "billing": "subscription",
               "data_gb": 5,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "sub_5gb",
               "name": "データ追加5GB",
               "notes": [
@@ -4453,7 +4620,7 @@
             {
               "billing": "subscription",
               "data_gb": 30,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "sub_30gb",
               "name": "データ追加30GB",
               "notes": [
@@ -4467,7 +4634,7 @@
             {
               "billing": "per_purchase",
               "data_gb": null,
-              "checked_at": "2026-11-28",
+              "checked_at": "2027-01-01",
               "id": "ul_weekend_3d",
               "name": "週末データ使い放題（3日間）",
               "notes": [
@@ -4481,15 +4648,15 @@
             {
               "billing": "per_purchase",
               "data_gb": null,
-              "checked_at": "2026-11-28",
-              "id": "ul_2h_limited",
-              "name": "データ使い放題（2時間）",
+              "checked_at": "2027-01-01",
+              "id": "ul_1h",
+              "name": "データ使い放題（1時間）",
               "notes": [
-                "シミュレーターでは販売終了 2026年12月31日23:59までと表示"
+                "2026年12月1日から提供開始（公式トッピングシミュレーターで確認）"
               ],
-              "source_url": "https://povo.jp/topping-list/detail/2h_limit/",
-              "validity_hours": 2,
-              "yen": 180,
+              "source_url": "https://povo.jp/topping-simulator/",
+              "validity_hours": 1,
+              "yen": 110,
               "kind": "data"
             }
           ]
@@ -4499,7 +4666,7 @@
             "included": "none",
             "option_ids": []
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.128,
             "cap_gb": 0,
@@ -4527,7 +4694,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "15min",
           "id": "call_15min_unlimited",
           "name": "15分（標準）通話かけ放題",
@@ -4538,14 +4705,14 @@
           "yen": 1100
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
             "type": "fixed",
             "yen": 110
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "代表者がRakuten Linkアプリで家族グループを作成し、各回線が招待によりグループに参加すると、参加した全員のプラン料金が毎月110円（税込）引き。離れて住む家族・親戚も対象、1グループ最大20回線。旧名称は最強家族プログラム（現行公式ページの名称は最強家族割）。割引後の料金は3GBまで968円、20GBまで2,068円、無制限3,168円",
           "conditions": [
             {
@@ -4565,7 +4732,7 @@
             "type": "fixed",
             "yen": 110
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "13歳から22歳までの方が対象、要申し込み（my 楽天モバイル／Rakuten Linkアプリ内で適用）。23歳の誕生月前月まで適用。毎月110円（税込）引き。複数回線契約の場合も割引は110円。最強家族割と併用時の料金は3GBまで858円、20GBまで1,958円、無制限3,058円。旧名称は最強青春プログラム",
           "conditions": [
             {
@@ -4586,7 +4753,7 @@
             "type": "fixed",
             "yen": 440
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "12歳以下（13歳の誕生月前月まで）が対象、要申し込み（my 楽天モバイル／Rakuten Linkアプリ内で適用）、お子さま名義での契約が必要。当月利用量が3GBまでは毎月440円（税込）引き、3GB超過後は毎月110円（税込）引き。Rakuten最強U-NEXTの場合はデータ量にかかわらず110円引き。最強家族割と併用時の料金は3GBまで528円、20GBまで1,958円、無制限3,058円。旧名称は最強こどもプログラム",
           "conditions": [
             {
@@ -4612,7 +4779,7 @@
             "type": "fixed",
             "yen": 110
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "12歳以下（13歳の誕生月前月まで）が対象、要申し込み、お子さま名義での契約が必要。当月の利用量が3GBを超過した月は毎月110円（税込）引き（3GB以下の月は440円引きが適用され、本割引とは併用不可）",
           "conditions": [
             {
@@ -4664,7 +4831,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_yen": 0,
         "notes": [
           "同一名義で累計4回線目まで契約事務手数料は無料。同一名義で累計5回線以上を契約の場合、2025年11月19日より1回線につき3,500円（税込3,850円、開通翌々月に確定）"
@@ -4684,7 +4851,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -4728,7 +4895,7 @@
             "included": "none",
             "option_ids": []
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": null,
@@ -4773,7 +4940,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "call-flat-5min-plus",
           "name": "通話定額5分+",
@@ -4784,7 +4951,7 @@
           "yen": 500
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "10min",
           "id": "call-flat-10min-plus",
           "name": "通話定額10分+",
@@ -4795,7 +4962,7 @@
           "yen": 700
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "kakehoudai-plus",
           "name": "かけ放題+",
@@ -4806,14 +4973,14 @@
           "yen": 1400
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
             "type": "fixed",
             "yen": 100
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "ギガプランの音声SIM/音声eSIMが対象。同一mioIDでギガプラン音声回線を2回線以上利用すると、複数回線利用で1回線あたり月額100円割引（2024年10月1日開始、公式ページ記載）",
           "conditions": [
             {
@@ -4833,7 +5000,7 @@
             "type": "fixed",
             "yen": 660
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "IIJmioひかりとIIJmio SIMサービスを同一mioIDで各1契約ずつ1セットで、IIJmioひかりの月額料金から毎月税込660円割引。SIM料金自体からの割引ではない。ひかり1契約・SIM2契約でも適用は1セット分",
           "conditions": [
             {
@@ -4864,14 +5031,14 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
-        "contract_yen": 3300,
+        "checked_at": "2027-01-01",
+        "contract_yen": 3850,
         "notes": [
-          "初期費用 税込3,300円。公式ページに「2026年12月1日より新規申込時の初期費用を3,850円に改定」と併記あり（2026-11-28時点の現行額は3,300円）",
+          "初期費用 税込3,850円（2026年12月1日以降のWeb申込分から改定。2026年11月30日までは3,300円）。パッケージ（エントリーコード等）利用申込は初期費用無料",
           "別途SIMカード発行手数料あり：タイプD 433.4円/枚（fees.sim_yen に収録）、タイプA 446.6円/枚（いずれも税込）",
           "契約解除料・MNP転出料は0円と公式ページに記載"
         ],
-        "source_url": "https://www.iijmio.jp/gigaplan/",
+        "source_url": "https://www.iijmio.jp/info/iij/1787640597.html",
         "sim_yen": 433.4
       },
       "group": "mvno",
@@ -4890,7 +5057,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 2
@@ -4922,7 +5089,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 5
@@ -4953,7 +5120,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 10
@@ -4982,7 +5149,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 15
@@ -5013,7 +5180,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 25
@@ -5044,7 +5211,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 35
@@ -5075,7 +5242,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 45
@@ -5106,7 +5273,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 55
@@ -5133,7 +5300,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "10min",
           "id": "call-10min-kakehoudai",
           "name": "10分かけ放題",
@@ -5144,7 +5311,7 @@
           "yen": 550
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "call-unlimited-kakehoudai",
           "name": "時間無制限かけ放題",
@@ -5155,7 +5322,7 @@
           "yen": 1210
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "60min_month",
           "id": "call-10min-pack",
           "name": "10分通話パック",
@@ -5167,14 +5334,14 @@
           "yen": 110
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [
         {
           "amount": {
             "type": "fixed",
             "yen": 55
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "公式料金表「割引」欄：家族割引 -55円/月・回線、デュアルタイプ3回線目以降 -165円/月・回線",
           "conditions": [
             {
@@ -5195,7 +5362,7 @@
             "type": "fixed",
             "yen": 55
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "condition_text": "公式料金表「割引」欄：複数回線割引 -55円/月・回線",
           "conditions": [
             {
@@ -5225,7 +5392,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_yen": 3850,
         "notes": [
           "契約事務手数料 3,850円（税込）。SIMカード利用時はSIMカード発行料440円が別途かかり合計4,290円。eSIMプロファイル発行料は無料（SプランはeSIM未提供）のためeSIM時は3,850円",
@@ -5249,7 +5416,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.2,
             "cap_gb": 3,
@@ -5283,7 +5450,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.2,
             "cap_gb": 7,
@@ -5315,7 +5482,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.2,
             "cap_gb": 15,
@@ -5347,7 +5514,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.2,
             "cap_gb": 30,
@@ -5379,7 +5546,7 @@
             ],
             "per_30s_yen": 22
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": 0.2,
             "cap_gb": 50,
@@ -5407,7 +5574,7 @@
     {
       "call_options": [
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "5min",
           "id": "call-5min-kakehoudai",
           "name": "通話5分かけ放題オプション（合理的シンプル290プラン向け）",
@@ -5418,7 +5585,7 @@
           "yen": 390
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "60min_month",
           "id": "call-70min-free",
           "name": "月70分無料通話オプション（合理的シンプル290プラン向け）",
@@ -5429,7 +5596,7 @@
           "yen": 390
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "call-kakehoudai-simple",
           "name": "通話かけ放題オプション（合理的シンプル290プラン／合理的みんなのプラン向け）",
@@ -5440,7 +5607,7 @@
           "yen": 1600
         },
         {
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "covers": "unlimited",
           "id": "call-kakehoudai-50gb",
           "name": "通話かけ放題オプション（合理的50GBプラン向け）",
@@ -5451,7 +5618,7 @@
           "yen": 1200
         }
       ],
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "discounts": [],
       "examples": [
         {
@@ -5486,7 +5653,7 @@
         }
       ],
       "fees": {
-        "checked_at": "2026-11-28",
+        "checked_at": "2027-01-01",
         "contract_yen": 3300,
         "notes": [
           "初期手数料 1件につき3,300円（SIMカード・eSIMとも）。スターターパック購入時は同梱申込コード入力で初期手数料3,300円に充当される旨が公式プランページに記載",
@@ -5510,7 +5677,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 1,
@@ -5541,7 +5708,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 20
@@ -5569,7 +5736,7 @@
             ],
             "per_30s_yen": 11
           },
-          "checked_at": "2026-11-28",
+          "checked_at": "2027-01-01",
           "data": {
             "after_cap_mbps": null,
             "cap_gb": 50
@@ -5622,13 +5789,13 @@
       ],
       "requires_phone": true,
       "monthly_yen": {
-        "home": 6380,
-        "mansion": 5000
+        "home": 6710,
+        "mansion": 5330
       },
-      "source_url": "https://www.au.com/mobile/charge/charge-discount/smartvalue/",
-      "checked_at": "2026-11-28",
+      "source_url": "https://www.au.com/information/notice_internet/service/20261016-01/",
+      "checked_at": "2027-01-01",
       "confidence": "estimate",
-      "note_for_dev": "ホーム 6,380円は「ずっとギガ得プラン（3年）・1年目・ネット＋電話」の場合（ネット単体 5,610円＋電話 770円。2年目 6,270円〜。2027年1月より 6,710円〜への改定予告あり）。マンションはタイプ別料金で代表額なし（ギガ＝ネットのみ 4,455円、ミニギガ＝同 5,500円など）。monthly_yen.mansion の 5,000円は目安"
+      "note_for_dev": "2027年1月利用分から月額+330円改定済み。ホーム 6,710円は「ギガ得プラン（3年）・1年目・ネット＋電話」の場合（ネット単体 5,940円＋電話 770円。2年目 6,600円〜、3年目 6,490円〜）。マンションはタイプ別料金で代表額なし（ギガ＝ネットのみ 4,785円、ミニギガ＝同 5,830円など全タイプ+330円）。monthly_yen.mansion の 5,330円は改定前の目安5,000円に330円を加えた目安"
     },
     {
       "id": "au_hikari_plus",
@@ -5644,7 +5811,7 @@
         "mansion": 5500
       },
       "source_url": "https://www.au.com/pr/auhikari_plus/",
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "note_for_dev": "月額は開通後〜12か月目の「お支払い合計」（13か月目〜 ホーム 7,018円／マンション 5,940円に上昇）"
     },
     {
@@ -5657,7 +5824,8 @@
       ],
       "requires_phone": true,
       "source_url": "https://www.au.com/mobile/charge/charge-discount/smartvalue/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01",
+      "note_for_dev": "auひかりプロバイダコース（BIGLOBE光 auひかり）の場合は2027年1月利用分から月額基本料金+330円改定済み（公式 https://support.biglobe.ne.jp/news/news801.html ）。フレッツ光コラボのビッグローブ光本体の月額改定は2027-01-01時点で公式確認できず"
     },
     {
       "id": "sonet_hikari",
@@ -5681,7 +5849,8 @@
       ],
       "requires_phone": true,
       "source_url": "https://www.au.com/mobile/charge/charge-discount/smartvalue/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01",
+      "note_for_dev": "auひかりプロバイダコース（@nifty auひかり）の場合は2027年1月利用分からネット月額基本料金+330円改定済み（公式 https://support.nifty.com/topics/2026/10162811 ）。フレッツ光コラボの@nifty光本体の月額改定は2027-01-01時点で公式確認できず"
     },
     {
       "id": "jcom",
@@ -5720,11 +5889,11 @@
         "mansion": 4400
       },
       "source_url": "https://www.docomo.ne.jp/biz/charge/hikari/plan/tandoku/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01"
     },
     {
       "id": "softbank_hikari",
-      "name": "ソフトバンク光",
+      "name": "SoftBank 光＋（旧ソフトバンク光）",
       "kind": "fiber",
       "set_discount_carriers": [
         "softbank",
@@ -5732,12 +5901,12 @@
       ],
       "requires_phone": false,
       "monthly_yen": {
-        "home": 5720,
-        "mansion": 4180
+        "home": 6050,
+        "mansion": 4510
       },
-      "source_url": "https://www.softbank.jp/internet/sbhikari/price/",
-      "checked_at": "2026-11-28",
-      "note_for_dev": "現行標準（1ギガ・2年自動更新プラン）。2026年12月以降に +330円の改定予定（改定後 ホーム 6,050円／マンション 4,510円）"
+      "source_url": "https://www.softbank.jp/internet/special/information2026/",
+      "checked_at": "2027-01-01",
+      "note_for_dev": "2026年12月から名称を「SoftBank 光＋」に変更し、1ギガは月額+330円改定済み（現行標準 1ギガ・2年自動更新プラン）。既存の2年・5年自動更新プランは2026年12月以降に到来する契約期間満了月の翌月利用分から改定後料金。PayPayカード割（B）で月額-330円（PayPayカード ゴールドは-550円）。10ギガは改定対象外"
     },
     {
       "id": "nuro",
@@ -5750,7 +5919,7 @@
         "mansion": 4180
       },
       "source_url": "https://www.nuro.jp/hikari/house/price/",
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "note_for_dev": "標準の基本料金（NURO 光(H) 5,170円／NURO 光(M) 4,180円）。ホームゲートウェイ込みの通常料金は ホーム 5,720円／マンション 4,730円"
     },
     {
@@ -5766,7 +5935,7 @@
         "mansion": 4180
       },
       "source_url": "https://network.mobile.rakuten.co.jp/hikari/fee/pricelist/",
-      "checked_at": "2026-11-28"
+      "checked_at": "2027-01-01"
     },
     {
       "id": "home_5g",
@@ -5777,7 +5946,7 @@
       ],
       "requires_phone": false,
       "source_url": "https://www.docomo.ne.jp/charge/eximo/",
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "note_for_dev": "他キャリア調査ドラフトの割引条件（home 5G セット割）が参照していたため登録のみ追加。月額は未調査"
     },
     {
@@ -5789,9 +5958,9 @@
         "ymobile"
       ],
       "requires_phone": false,
-      "source_url": "https://www.ymobile.jp/plan/",
-      "checked_at": "2026-11-28",
-      "note_for_dev": "他キャリア調査ドラフトの割引条件（おうち割 光セット）が参照していたため登録のみ追加。月額は未調査"
+      "source_url": "https://www.softbank.jp/internet/special/information2026/",
+      "checked_at": "2027-01-01",
+      "note_for_dev": "2026年12月利用分から月額+330円改定済み：Air 4G/5G共通プラン 5,698円（PayPayカード割（B）適用後 5,368円、ゴールド 5,148円）、契約期間なしプラン 6,908円。2年自動更新プランは契約期間満了月の翌月利用分から改定後料金（5,698円）。home/mansion の区分がないため monthly_yen は未収録"
     },
     {
       "id": "iijmio_hikari",
@@ -5802,7 +5971,7 @@
       ],
       "requires_phone": false,
       "source_url": "https://www.iijmio.jp/gigaplan/",
-      "checked_at": "2026-11-28",
+      "checked_at": "2027-01-01",
       "note_for_dev": "他キャリア調査ドラフトの割引条件（mio割）が参照していたため登録のみ追加。月額は未調査"
     }
   ]
